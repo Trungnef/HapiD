@@ -25,7 +25,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
 | `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
 | `FINAL_PHRASES`, `FINAL_MESSAGE`, `SIGNATURE` | Nội dung màn cuối |
-| `HER_NAME` | Tên hiện trên tab trình duyệt (để trống nếu không cần) |
+| `HER_NAME`, `FROM_NAME` | Tên người nhận / người gửi. Trong các đoạn chữ, `{HER}` và `{FROM}` được thay bằng hai tên này |
 
 ## Xem thử
 
