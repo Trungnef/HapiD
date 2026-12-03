@@ -19,7 +19,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 
 | Khoá | Ý nghĩa |
 |---|---|
-| `TARGET_DATE` | Ngày giờ sinh nhật, dạng `"2026-12-24T00:00:00"` (giờ máy người xem) |
+| `TARGET_DATE` | Ngày giờ sinh nhật, dạng `"2026-12-09T00:00:00"` (giờ máy người xem) |
 | `PHOTOS` | Danh sách đường dẫn ảnh. 6 ảnh đầu dùng cho màn 3 |
 | `LETTER_TITLE`, `LETTER`, `LETTER_SIGN` | Dòng đầu, các đoạn thư, dòng kết |
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
