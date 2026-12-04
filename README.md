@@ -2,7 +2,7 @@
 
 Website chúc mừng sinh nhật: một file `index.html` duy nhất (HTML + CSS + JS thuần), có 7 màn hình:
 
-1. Đếm ngược → 2. Hộp quà → 3. Mở đầu → 4. Bức thư → 5. Bộ sưu tập ảnh → 6. Video → 7. Lời kết
+1. Đếm ngược → 2. Hộp quà → 3. Mở đầu → 4. Bức thư → 5. Video → 6. Bộ sưu tập ảnh → 7. Lời kết
 
 ## Cấu trúc
 
@@ -20,7 +20,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | Khoá | Ý nghĩa |
 |---|---|
 | `TARGET_DATE` | Ngày giờ sinh nhật, dạng `"2026-12-09T00:00:00"` (giờ máy người xem) |
-| `PHOTOS` | Danh sách đường dẫn ảnh. 6 ảnh đầu dùng cho màn 3 |
+| `PHOTOS` | Danh sách ảnh, mỗi ảnh dạng `{ src: "imgs/1.jpg", note: "lời nhắn" }`. `note` hiện ra khi mở ảnh ở màn 6 (để `""` nếu không cần). 6 ảnh đầu cũng dùng cho màn 3. Bộ sưu tập hiện đúng số ảnh trong danh sách, mỗi ảnh một lần |
 | `LETTER_TITLE`, `LETTER`, `LETTER_SIGN` | Dòng đầu, các đoạn thư, dòng kết |
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
 | `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
@@ -30,7 +30,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 ## Xem thử
 
 - `index.html?test=1`: bỏ qua đếm ngược, vào thẳng hộp quà
-- `index.html?screen=5`: mở thẳng màn số 5 (1–7)
+- `index.html?screen=6`: mở thẳng màn số 6 (1–7)
 
 Nếu đã qua ngày `TARGET_DATE`, trang tự bắt đầu từ hộp quà.
 

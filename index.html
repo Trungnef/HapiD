@@ -489,24 +489,30 @@ img{user-select:none;-webkit-user-drag:none}
 }
 
 /* =========================================================
-   5. GALLERY
+   6. GALLERY
    ========================================================= */
 .g-wrap{height:100%;max-width:1180px}
 .g-wrap .eyebrow{margin-bottom:10px}
 .g-title{font-size:clamp(44px, 6vw, 76px);flex:none;line-height:1}
+.g-hint{flex:none;margin-top:8px;font-style:italic;font-size:clamp(14.5px, .3vw + 13px, 17px);color:var(--cream-3)}
 .g-view{
-  --gap:clamp(18px, 3vw, 40px);
+  --gap:clamp(16px, 2.6vw, 38px);
   position:relative;flex:1 1 auto;min-height:220px;width:100%;
-  margin-top:clamp(8px, 1.6vh, 16px);
-  overflow:hidden;touch-action:none;cursor:grab;
-  -webkit-mask-image:linear-gradient(transparent 0, #000 7%, #000 92%, transparent 100%);
-          mask-image:linear-gradient(transparent 0, #000 7%, #000 92%, transparent 100%);
+  margin-top:clamp(4px, 1vh, 10px);
+  display:flex;flex-direction:column;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:none;touch-action:pan-y;
+  -webkit-mask-image:linear-gradient(transparent 0, #000 6%, #000 93%, transparent 100%);
+          mask-image:linear-gradient(transparent 0, #000 6%, #000 93%, transparent 100%);
 }
-.g-view.dragging{cursor:grabbing}
-.g-track{padding:34px clamp(10px, 3.4vw, 44px) 0;will-change:transform}
-.g-grid{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:var(--gap)}
-.g-grid + .g-grid{margin-top:var(--gap)}
-.g-clone{animation:fadeIn 1.2s ease both}
+.g-view::-webkit-scrollbar{display:none}
+/* đủ chỗ hiện hết ảnh → không cuộn, không làm mờ mép */
+.g-view.fit{overflow:hidden;-webkit-mask-image:none;mask-image:none}
+.g-grid{
+  display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:var(--gap);
+  justify-content:center;flex:none;margin:auto 0;
+  padding:26px clamp(10px, 3.4vw, 44px);
+}
 .g-item{position:relative}
 .g-item:focus-within,.g-item:has(.g-card.touch){z-index:5}
 @media (hover:hover){.g-item:hover{z-index:5}}
@@ -555,19 +561,32 @@ img{user-select:none;-webkit-user-drag:none}
 }
 .lb.open{opacity:1;visibility:visible;transition:opacity .4s ease, visibility 0s}
 .lb-fig{
-  position:relative;background:var(--paper);padding:12px 12px 46px;
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  min-width:min(300px, 84vw);
+  background:var(--paper);padding:12px 12px 16px;
   box-shadow:0 30px 80px rgba(0,0,0,.55);
   transform:scale(.9) rotate(-1.5deg);transition:transform .5s var(--ease);
 }
 .lb.open .lb-fig{transform:none}
 .lb-fig img{
-  display:block;max-width:calc(min(92vw, 1000px) - 24px);max-height:calc(100vh - 170px);
-  max-height:calc(100dvh - 170px);width:auto;height:auto;transition:opacity .25s ease;
+  display:block;max-width:calc(min(92vw, 1000px) - 24px);max-height:calc(100vh - 250px);
+  max-height:calc(100dvh - 250px);width:auto;height:auto;transition:opacity .25s ease;
 }
-.lb-cap{
-  position:absolute;left:0;right:0;bottom:12px;text-align:center;
-  font-family:var(--serif);font-style:italic;font-size:15px;color:#9a6276;
+/* width:0 + min-width:100% → chữ xuống dòng theo đúng bề ngang ảnh */
+.lb-cap{width:0;min-width:100%;padding:14px 8px 0;text-align:center}
+.lb-note{
+  font-family:var(--serif2);font-style:italic;font-weight:600;
+  font-size:clamp(17px, .45vw + 15px, 21px);line-height:1.38;color:#8a4a62;
+  text-wrap:balance;
 }
+.lb-note .ch{opacity:0;animation:chIn .6s ease forwards}
+@keyframes chIn{to{opacity:1}}
+.lb-cap.empty .lb-note{display:none}
+.lb-count{
+  display:block;margin-top:8px;font-family:var(--sans);font-size:10px;
+  letter-spacing:.32em;padding-left:.32em;color:#b8899a;
+}
+.lb-cap.empty .lb-count{margin-top:0}
 .lb-btn{
   position:absolute;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
   border:1px solid var(--line-strong);background:rgba(255,255,255,.05);cursor:pointer;
@@ -580,7 +599,7 @@ img{user-select:none;-webkit-user-drag:none}
 .lb-next{right:max(14px, env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
 
 /* =========================================================
-   6. VIDEO
+   5. VIDEO
    ========================================================= */
 .v-title{font-size:clamp(46px, 7vw, 88px);line-height:1}
 .v-frame{
@@ -736,13 +755,16 @@ img{user-select:none;-webkit-user-drag:none}
   .lb-prev,.lb-next{top:auto;bottom:max(18px, env(safe-area-inset-bottom));transform:none}
   .lb-prev{left:calc(50% - 60px)}
   .lb-next{right:calc(50% - 60px)}
-  .lb-fig img{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
+  .lb-fig img{max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px)}
   .v-time{font-size:12px}
 }
 @media (max-height:520px) and (orientation:landscape){
   .pol{width:13vh}
   .cd{--fw:clamp(54px, 17vh, 92px)}
   .letter{height:62vh}
+  .lb-fig img{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
+  .lb-note{font-size:15px}
+  .lb-cap{padding-top:8px}
 }
 
 /* =========================================================
@@ -844,24 +866,12 @@ img{user-select:none;-webkit-user-drag:none}
         <div id="letterBody" aria-hidden="true"></div>
         <div class="sr-only" id="letterSr"></div>
       </div>
-      <button class="btn wait" id="toGallery" type="button" data-go="5">✦ Xem kỷ niệm ✦</button>
+      <button class="btn wait" id="toNext" type="button" data-go="5">✦ Tiếp tục ✦</button>
     </div>
   </section>
 
-  <!-- ================= MÀN 5 · BỘ SƯU TẬP ẢNH ================= -->
-  <section class="screen" id="s5" aria-label="Kỷ niệm">
-    <div class="inner g-wrap">
-      <p class="eyebrow">✦ Kỷ niệm của chúng mình ✦</p>
-      <h2 class="title g-title">Our Memories</h2>
-      <div class="g-view" id="gView">
-        <div class="g-track" id="gTrack"></div>
-      </div>
-      <button class="btn" type="button" data-go="6">✦ Tiếp tục ✦</button>
-    </div>
-  </section>
-
-  <!-- ================= MÀN 6 · VIDEO ================= -->
-  <section class="screen" id="s6" aria-label="Video">
+  <!-- ================= MÀN 5 · VIDEO ================= -->
+  <section class="screen" id="s5" aria-label="Video">
     <div class="inner">
       <p class="eyebrow">✦ Một khoảnh khắc cho em ✦</p>
       <h2 class="title v-title">A Moment For You</h2>
@@ -888,6 +898,17 @@ img{user-select:none;-webkit-user-drag:none}
           </button>
         </div>
       </div>
+      <button class="btn" type="button" data-go="6">✦ Xem kỷ niệm ✦</button>
+    </div>
+  </section>
+
+  <!-- ================= MÀN 6 · BỘ SƯU TẬP ẢNH ================= -->
+  <section class="screen" id="s6" aria-label="Kỷ niệm">
+    <div class="inner g-wrap">
+      <p class="eyebrow">✦ Kỷ niệm của chúng mình ✦</p>
+      <h2 class="title g-title">Our Memories</h2>
+      <p class="g-hint">Mở từng tấm ảnh để đọc lời nhắn nhỏ 💌</p>
+      <div class="g-view" id="gView"></div>
       <button class="btn" type="button" data-go="7">✦ Lời cuối ✦</button>
     </div>
   </section>
@@ -922,7 +943,10 @@ img{user-select:none;-webkit-user-drag:none}
   </button>
   <figure class="lb-fig">
     <img id="lbImg" alt="">
-    <figcaption class="lb-cap" id="lbCap"></figcaption>
+    <figcaption class="lb-cap" id="lbCap">
+      <p class="lb-note"><span id="lbNote" aria-hidden="true"></span><span class="sr-only" id="lbNoteSr"></span></p>
+      <span class="lb-count" id="lbCount"></span>
+    </figcaption>
   </figure>
   <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Ảnh tiếp">
     <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
@@ -958,20 +982,21 @@ const CONFIG = {
   MUSIC_VOLUME: 0.55,       // âm lượng bình thường (0 → 1)
   MUSIC_DUCK_VOLUME: 0.08,  // âm lượng khi đang xem video
 
-  // Video ở màn 6. VIDEO_POSTER là ảnh bìa (không bắt buộc).
+  // Video ở màn 5. VIDEO_POSTER là ảnh bìa (không bắt buộc).
   VIDEO_SRC: "video/memory.mp4",
   VIDEO_POSTER: "",
 
-  // Ảnh: 6 ảnh đầu dùng cho polaroid ở màn 3, tất cả dùng cho bộ sưu tập ở màn 5.
+  // Ảnh: 6 ảnh đầu dùng cho polaroid ở màn 3, tất cả dùng cho bộ sưu tập ở màn 6.
+  // "note" là lời nhắn hiện ra khi mở ảnh (để "" nếu không muốn). {HER}/{FROM} được thay bằng tên.
   PHOTOS: [
-    "imgs/1.jpg",
-    "imgs/2.jpg",
-    "imgs/3.jpg",
-    "imgs/4.jpg",
-    "imgs/5.jpg",
-    "imgs/6.jpg",
-    "imgs/7.jpg",
-    "imgs/8.jpg",
+    { src: "imgs/1.jpg", note: "Khoảnh khắc này, anh muốn giữ lại mãi mãi 💗" },
+    { src: "imgs/2.jpg", note: "Nụ cười của em là điều anh thích ngắm nhất." },
+    { src: "imgs/3.jpg", note: "Ở cạnh em, ngày bình thường cũng hoá đặc biệt." },
+    { src: "imgs/4.jpg", note: "Cảm ơn em vì đã luôn kiên nhẫn với anh." },
+    { src: "imgs/5.jpg", note: "Mong mình còn thật nhiều lần như thế này nữa." },
+    { src: "imgs/6.jpg", note: "Mỗi lần xem lại tấm này, anh lại thương em thêm một chút." },
+    { src: "imgs/7.jpg", note: "Em là điều may mắn nhất của anh." },
+    { src: "imgs/8.jpg", note: "Và đây mới chỉ là chương đầu thôi, {HER} ạ 💗" },
   ],
 
   // Bức thư (màn 4): dòng đầu, các đoạn, dòng kết.
@@ -992,7 +1017,7 @@ const CONFIG = {
   FINAL_MESSAGE: "Cảm ơn em đã là một phần cuộc đời anh. Mong món quà nhỏ này làm ngày của em đẹp hơn.",
   SIGNATURE: "— {FROM}, người yêu em 💗",
 
-  // Tốc độ cuộn của bộ sưu tập ảnh (px/giây)
+  // Tốc độ trôi chậm của bộ sưu tập (px/giây), chỉ dùng khi ảnh nhiều hơn khung hình
   GALLERY_SPEED: 22,
 };
 
@@ -1010,7 +1035,10 @@ const CONFIG = {
   const reflow = (el) => void el.offsetWidth;
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.search);
-  const PHOTOS = (CONFIG.PHOTOS || []).filter(Boolean);
+  // mỗi ảnh có thể là "đường/dẫn.jpg" hoặc { src, note }
+  const PHOTOS = (CONFIG.PHOTOS || [])
+    .map((p) => (typeof p === 'string' ? { src: p, note: '' } : p || {}))
+    .filter((p) => p.src);
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
   const PINKS = ['#ffd1dc', '#f9a8c2', '#ee7fa4', '#fff0f4', '#f7c1d1', '#e86f97', '#f6d8b0'];
 
@@ -1374,7 +1402,7 @@ const CONFIG = {
         inner.style.setProperty('--d', rand(3.8, 6.5).toFixed(2) + 's');
         inner.style.animationDelay = (-rand(0, 5)).toFixed(2) + 's';
         const img = new Image();
-        img.src = order[i % order.length];
+        img.src = order[i % order.length].src;
         img.alt = '';
         img.decoding = 'async';
         inner.appendChild(img);
@@ -1448,30 +1476,30 @@ const CONFIG = {
       }
       await sleep(420);
     }
-    if (alive(g)) $('#toGallery').classList.add('show');
+    if (alive(g)) $('#toNext').classList.add('show');
   }
   hooks[4] = {
     enter(g) {
       const s = screens[4];
       s.classList.remove('s4-show'); reflow(s); s.classList.add('s4-show');
-      $('#toGallery').classList.remove('show');
+      $('#toNext').classList.remove('show');
       typeLetter(g);
     },
   };
 
-  /* ---------------- 5. gallery ---------------- */
-  const gView = $('#gView'), gTrack = $('#gTrack');
-  const G = { offset: 0, loopH: 0, raf: 0, last: 0, vel: 0, drag: null, hover: false, resumeAt: 0, justDragged: false };
+  /* ---------------- 6. gallery ---------------- */
+  const gView = $('#gView');
+  const G = { raf: 0, last: 0, pos: 0, resumeAt: 0, hover: false, touching: false, done: false };
   let gGrid = null;
 
   function buildGallery() {
     if (!PHOTOS.length) {
-      gTrack.innerHTML = '<p class="g-empty">Thêm ảnh vào CONFIG.PHOTOS nhé 💗</p>';
+      gView.innerHTML = '<p class="g-empty">Thêm ảnh vào CONFIG.PHOTOS nhé 💗</p>';
       return;
     }
     gGrid = document.createElement('div');
     gGrid.className = 'g-grid';
-    PHOTOS.forEach((src, i) => {
+    PHOTOS.forEach((p, i) => {
       const item = document.createElement('div');
       item.className = 'g-item';
       item.style.setProperty('--i', i);
@@ -1483,7 +1511,7 @@ const CONFIG = {
       card.setAttribute('aria-label', `Xem ảnh kỷ niệm ${i + 1}`);
       card.style.setProperty('--r', rand(-6, 6).toFixed(1) + 'deg');
       const img = new Image();
-      img.src = src;
+      img.src = p.src;
       img.alt = `Kỷ niệm ${i + 1}`;
       img.decoding = 'async';
       img.draggable = false;
@@ -1491,70 +1519,98 @@ const CONFIG = {
       item.appendChild(card);
       gGrid.appendChild(item);
     });
-    gTrack.appendChild(gGrid);
+    gView.appendChild(gGrid);
   }
-  function gApply() {
-    if (G.loopH > 0) G.offset = ((G.offset % G.loopH) + G.loopH) % G.loopH;
-    gTrack.style.transform = `translate3d(0,${(-G.offset).toFixed(2)}px,0)`;
-  }
-  function gMeasure() {
-    if (!gGrid || !G.loopH) return;
-    const gap = parseFloat(getComputedStyle(gGrid).rowGap) || 0;
-    G.loopH = gGrid.offsetHeight + gap;
-    const need = 1 + Math.ceil((gView.clientHeight + gap) / G.loopH);
-    while (gTrack.children.length < need) {
-      const c = gGrid.cloneNode(true);
-      c.classList.remove('g-drop');
-      c.classList.add('g-clone');
-      c.setAttribute('aria-hidden', 'true');
-      $$('.g-card', c).forEach((x) => { x.tabIndex = -1; x.classList.remove('touch'); });
-      gTrack.appendChild(c);
+
+  // Chọn số cột + cỡ ảnh để thấy đủ mọi tấm cùng lúc. Nếu như vậy ảnh quá nhỏ
+  // (vd. điện thoại dọc) thì giữ cỡ dễ nhìn và cho cuộn — mỗi ảnh vẫn chỉ xuất hiện một lần.
+  const CARD_RATIO = 1.13; // cao / rộng của khung polaroid: viền 6% + ảnh vuông 88% + chân 19%
+  function gLayout() {
+    if (!gGrid) return;
+    const n = PHOTOS.length;
+    const cs = getComputedStyle(gGrid);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const W = gView.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = gView.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const small = window.innerWidth <= 640;
+    const maxW = small ? 220 : 300, minW = small ? 120 : 150;
+    let best = null;
+    for (let c = Math.min(n, 2); c <= Math.min(n, small ? 3 : 5); c++) {
+      const rows = Math.ceil(n / c);
+      const w = Math.min(maxW, (W - (c - 1) * gap) / c, (H - (rows - 1) * gap) / rows / CARD_RATIO);
+      const score = w - (rows * c - n) * 6; // ưu tiên lưới ít ô trống
+      if (!best || score > best.score) best = { c, w, score };
     }
-    while (gTrack.children.length > Math.max(2, need)) gTrack.lastElementChild.remove();
-    gApply();
+    const fit = best.w >= minW;
+    const cols = fit ? best.c : Math.min(n, small ? 2 : 4);
+    const w = fit ? best.w : Math.min(maxW, (W - (cols - 1) * gap) / cols);
+    gGrid.style.gridTemplateColumns = `repeat(${cols}, ${Math.max(60, Math.floor(w))}px)`;
+    gView.classList.toggle('fit', fit);
   }
+
+  // Khi phải cuộn: trôi chậm xuống một lượt rồi dừng ở cuối (không lặp lại).
+  const gMax = () => gView.scrollHeight - gView.clientHeight;
   function gFrame(t) {
     const dt = Math.min(0.05, (t - G.last) / 1000) || 0;
     G.last = t;
-    if (!G.drag) {
-      if (Math.abs(G.vel) > 4) { G.offset += G.vel * dt; G.vel *= Math.pow(0.04, dt); }
-      else {
-        G.vel = 0;
-        if (!REDUCED && !G.hover && !LB.isOpen && t > G.resumeAt) G.offset += CONFIG.GALLERY_SPEED * dt;
-      }
+    const max = gMax();
+    if (G.done || max < 2) { G.raf = 0; return; }
+    if (!G.hover && !G.touching && !LB.isOpen && t > G.resumeAt) {
+      G.pos = Math.min(max, G.pos + CONFIG.GALLERY_SPEED * dt);
+      gView.scrollTop = G.pos;
+      if (G.pos >= max - 0.5) { G.done = true; G.raf = 0; return; }
     }
-    gApply();
     G.raf = requestAnimationFrame(gFrame);
   }
-  function gStop() {
-    cancelAnimationFrame(G.raf);
-    G.raf = 0; G.loopH = 0; G.offset = 0; G.vel = 0; G.drag = null;
+  function gStart() {
+    if (REDUCED || G.raf || G.done || gMax() < 2) return;
+    G.last = performance.now();
+    G.raf = requestAnimationFrame(gFrame);
   }
-  hooks[5] = {
+  function gStop() { cancelAnimationFrame(G.raf); G.raf = 0; }
+
+  hooks[6] = {
     enter(g) {
       if (!gGrid) return;
       gStop();
-      while (gTrack.children.length > 1) gTrack.lastElementChild.remove();
-      gApply();
+      G.done = false; G.hover = false; G.touching = false;
+      gLayout();
+      gView.scrollTop = 0; G.pos = 0;
       gGrid.classList.remove('g-drop'); reflow(gGrid); gGrid.classList.add('g-drop');
       const dropTime = REDUCED ? 300 : (PHOTOS.length - 1) * 150 + 1150;
       setTimeout(() => {
         if (!alive(g)) return;
-        G.loopH = 1; // bật chế độ lặp, gMeasure sẽ tính lại chính xác
-        gMeasure();
-        G.last = performance.now();
-        G.resumeAt = G.last + 600;
-        G.raf = requestAnimationFrame(gFrame);
+        G.pos = gView.scrollTop;
+        G.resumeAt = performance.now() + 900;
+        gStart();
       }, dropTime);
     },
     leave() { gStop(); },
   };
-  window.addEventListener('resize', debounce(() => { if (current === 5) gMeasure(); }, 200));
+  window.addEventListener('resize', debounce(() => {
+    if (current !== 6) return;
+    gLayout();
+    G.pos = gView.scrollTop;
+    gStart();
+  }, 200));
 
-  // tương tác: hover (dừng trôi), kéo, cuộn chuột, chạm
-  gTrack.addEventListener('mouseover', (e) => { G.hover = !!e.target.closest('.g-card'); });
+  // người xem tự cuộn / chạm / lăn chuột → tạm dừng trôi một lúc
+  gView.addEventListener('scroll', () => {
+    if (Math.abs(gView.scrollTop - G.pos) > 2) {
+      G.pos = gView.scrollTop;
+      G.resumeAt = performance.now() + 2500;
+    }
+  }, { passive: true });
+  gView.addEventListener('wheel', () => { G.resumeAt = performance.now() + 2500; }, { passive: true });
+  gView.addEventListener('touchstart', () => { G.touching = true; }, { passive: true });
+  const touchEnd = () => { G.touching = false; G.resumeAt = performance.now() + 2500; };
+  gView.addEventListener('touchend', touchEnd, { passive: true });
+  gView.addEventListener('touchcancel', touchEnd, { passive: true });
+  // rê chuột lên ảnh → dừng trôi (chỉ chuột thật, tránh sự kiện giả sau khi chạm)
+  gView.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') G.hover = !!e.target.closest('.g-card'); });
+  gView.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') G.hover = false; });
   // nghiêng 3D theo vị trí chuột trên ảnh (dùng khung .g-item không bị xoay để đo)
-  gTrack.addEventListener('mousemove', (e) => {
+  gView.addEventListener('mousemove', (e) => {
     const card = e.target.closest('.g-card');
     if (!card || REDUCED) return;
     const r = card.parentElement.getBoundingClientRect();
@@ -1565,69 +1621,51 @@ const CONFIG = {
     card.style.setProperty('--gx', (px * 100).toFixed(0) + '%');
     card.style.setProperty('--gy', (py * 100).toFixed(0) + '%');
   });
-  gView.addEventListener('mouseleave', () => { G.hover = false; });
-  let lastY = 0, lastT = 0;
+  // chạm vào ảnh trên điện thoại: ảnh thẳng lại và phóng nhẹ
+  let touched = null;
   gView.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
     const card = e.target.closest('.g-card');
-    if (card && e.pointerType !== 'mouse') card.classList.add('touch');
-    G.vel = 0;
-    G.drag = { y: e.clientY, o: G.offset, id: e.pointerId, moved: false, card };
-    lastY = e.clientY; lastT = performance.now();
+    if (card && e.pointerType !== 'mouse') { touched = card; card.classList.add('touch'); }
   });
-  gView.addEventListener('pointermove', (e) => {
-    const d = G.drag;
-    if (!d || e.pointerId !== d.id) return;
-    const dy = e.clientY - d.y;
-    if (!d.moved && Math.abs(dy) > 7 && G.loopH) {
-      d.moved = true;
-      try { gView.setPointerCapture(e.pointerId); } catch (_) {}
-      gView.classList.add('dragging');
-      if (d.card) d.card.classList.remove('touch');
-    }
-    if (d.moved) {
-      G.offset = d.o - dy;
-      const now = performance.now();
-      if (now > lastT) G.vel = -((e.clientY - lastY) / (now - lastT)) * 1000;
-      lastY = e.clientY; lastT = now;
-    }
-  });
-  const endDrag = (e) => {
-    const d = G.drag;
-    if (!d || (e && e.pointerId !== d.id)) return;
-    G.drag = null;
-    gView.classList.remove('dragging');
-    if (d.card) setTimeout(() => d.card.classList.remove('touch'), 250);
-    if (d.moved) {
-      G.justDragged = true;
-      setTimeout(() => (G.justDragged = false), 60);
-      if (performance.now() - lastT > 80) G.vel = 0;
-      G.vel = Math.max(-2500, Math.min(2500, G.vel));
-    } else G.vel = 0;
-    G.resumeAt = performance.now() + 2200;
+  const untouch = () => {
+    const c = touched;
+    touched = null;
+    if (c) setTimeout(() => c.classList.remove('touch'), 250);
   };
-  gView.addEventListener('pointerup', endDrag);
-  gView.addEventListener('pointercancel', endDrag);
-  gView.addEventListener('wheel', (e) => {
-    if (!G.loopH) return;
-    e.preventDefault();
-    G.vel = 0;
-    G.offset += e.deltaY * (e.deltaMode === 1 ? 18 : 1);
-    G.resumeAt = performance.now() + 1800;
-  }, { passive: false });
-  gTrack.addEventListener('click', (e) => {
-    if (G.justDragged) return;
+  gView.addEventListener('pointerup', untouch);
+  gView.addEventListener('pointercancel', untouch);
+  gView.addEventListener('click', (e) => {
     const card = e.target.closest('.g-card');
     if (card) LB.open(+card.dataset.i);
   });
-  gTrack.addEventListener('keydown', (e) => {
+  gView.addEventListener('keydown', (e) => {
     const card = e.target.closest('.g-card');
     if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); LB.open(+card.dataset.i); }
   });
 
   /* ---------------- lightbox ---------------- */
+  // tách chữ theo "ký tự hiển thị" để dấu tiếng Việt / emoji không bị cắt rời
+  const segmenter = window.Intl && Intl.Segmenter ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
+  const graphemes = (s) => (segmenter ? Array.from(segmenter.segment(s), (x) => x.segment) : Array.from(s));
   const LB = {
-    el: $('#lb'), img: $('#lbImg'), cap: $('#lbCap'), i: 0, isOpen: false, returnFocus: null,
+    el: $('#lb'), img: $('#lbImg'), cap: $('#lbCap'), note: $('#lbNote'), noteSr: $('#lbNoteSr'), count: $('#lbCount'),
+    i: 0, isOpen: false, returnFocus: null,
+    // lời nhắn hiện dần từng chữ (bố cục giữ nguyên nên ảnh không bị xô lệch)
+    setNote(text) {
+      this.note.textContent = '';
+      this.noteSr.textContent = text;
+      this.cap.classList.toggle('empty', !text);
+      const frag = document.createDocumentFragment();
+      graphemes(text.normalize('NFC')).forEach((c, k) => {
+        if (c === ' ') { frag.appendChild(document.createTextNode(' ')); return; }
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = c;
+        s.style.animationDelay = (0.3 + k * 0.032).toFixed(3) + 's';
+        frag.appendChild(s);
+      });
+      this.note.appendChild(frag);
+    },
     open(i) {
       if (!PHOTOS.length) return;
       this.returnFocus = document.activeElement;
@@ -1646,11 +1684,12 @@ const CONFIG = {
     show(i, instant) {
       const n = PHOTOS.length;
       this.i = ((i % n) + n) % n;
-      const src = PHOTOS[this.i];
+      const p = PHOTOS[this.i];
       const set = () => {
-        this.img.src = src;
+        this.img.src = p.src;
         this.img.alt = `Kỷ niệm ${this.i + 1}`;
-        this.cap.textContent = `${this.i + 1} / ${n}`;
+        this.count.textContent = `${this.i + 1} / ${n}`;
+        this.setNote(fill(p.note).trim());
       };
       if (instant) { set(); this.img.style.opacity = 1; return; }
       this.img.style.opacity = 0;
@@ -1683,7 +1722,7 @@ const CONFIG = {
     else if (e.key === 'ArrowRight') LB.show(LB.i + 1);
   });
 
-  /* ---------------- 6. video ---------------- */
+  /* ---------------- 5. video ---------------- */
   const V = {
     v: $('#vid'), frame: $('#vFrame'), fill: $('#vFill'), buf: $('#vBuf'), bar: $('#vBar'), time: $('#vTime'),
     raf: 0, idleT: 0, lastPointer: 'mouse', seeking: false,
@@ -1784,7 +1823,7 @@ const CONFIG = {
       else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
     });
   }
-  hooks[6] = {
+  hooks[5] = {
     leave() { if (!V.v.paused) V.v.pause(); },
   };
 
