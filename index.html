@@ -949,6 +949,65 @@ img{user-select:none;-webkit-user-drag:none}
 .pz-card.is-miss .pz-ticket{display:none}
 .pz-card.is-miss .pz-btn{background:linear-gradient(145deg, #bfaed3, #8f78ad);box-shadow:0 10px 24px rgba(143,120,173,.4)}
 
+.pz-cat{
+  margin-top:10px;padding:.42em 1em;border-radius:999px;border:1px solid rgba(217,112,143,.38);
+  font-family:var(--sans);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);
+}
+.pz-cat[hidden]{display:none}
+.pz-cat + .pz-icon{margin-top:10px}
+.pz-card.is-voucher .pz-gift{animation:none;font-size:clamp(70px, 22vw, 100px)}
+.pz-card.is-voucher .pz-hint{font-weight:700;font-size:clamp(22px, 6vw, 28px)}
+
+/* chọn voucher: các thẻ bay ra, luồng sáng chạy qua từng thẻ rồi dừng ở 1 thẻ */
+.vp{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;padding:20px;visibility:hidden}
+.vp::before{content:"";position:absolute;inset:0;background:rgba(16,8,14,.84);opacity:0;transition:opacity .45s ease}
+.vp.open{visibility:visible}
+.vp.open::before{opacity:1}
+.vp.closing::before{opacity:0}
+.vp-inner{position:relative;width:min(760px, 100%);text-align:center;transition:opacity .35s ease}
+.vp.closing .vp-inner{opacity:0}
+.vp-eyebrow{
+  font-family:var(--sans);font-weight:500;font-size:clamp(9.5px, .2vw + 8.8px, 11px);letter-spacing:.42em;padding-left:.42em;
+  text-transform:uppercase;color:var(--pink);text-shadow:0 0 10px rgba(255,160,200,.35);
+}
+.vp-title{font-family:var(--script);font-weight:400;font-size:clamp(36px, 8vw, 58px);line-height:1.15;color:var(--cream);text-shadow:var(--glow);margin-top:6px}
+.vp-cards{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px, 2.6vw, 22px);
+  margin-top:clamp(20px, 3.4vh, 32px);perspective:1100px;
+}
+.vp-card{
+  position:relative;width:clamp(98px, 26vw, 156px);aspect-ratio:3 / 4;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 10px;color:#fff;
+  border:2px solid rgba(255,255,255,.55);
+  background:radial-gradient(rgba(255,255,255,.2) 1.4px, transparent 2px) 0 0 / 16px 16px,
+             radial-gradient(circle at 50% 35%, #ffb3cb, #d9628c 70%, #a8456d);
+  box-shadow:0 16px 34px rgba(0,0,0,.45);
+  transform:rotate(var(--rz, 0deg));
+  transition:transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out, opacity .35s ease, filter .35s ease;
+  animation:vpIn .75s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * 85ms + 120ms);
+}
+@keyframes vpIn{from{opacity:0;transform:translateY(80px) rotateX(-55deg) scale(.75)}}
+.vp-card .ic{font-size:clamp(38px, 11vw, 58px);line-height:1;filter:drop-shadow(0 6px 10px rgba(90,20,50,.35))}
+.vp-card .nm{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(14px, 3.7vw, 18px);line-height:1.2;text-shadow:0 1px 3px rgba(90,20,50,.4)}
+.vp-card.on{
+  transform:translateY(-14px) scale(1.08);border-color:#ffe2a6;
+  box-shadow:0 0 0 3px rgba(255,226,166,.65), 0 0 36px rgba(255,195,120,.65), 0 20px 36px rgba(0,0,0,.45);
+}
+.vp-card.used{filter:grayscale(.85) brightness(.5)}
+.vp-card.used::after{
+  content:"Đã nhận";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);
+  padding:.3em .8em;border:2px solid #fff;border-radius:8px;
+  font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;
+}
+.vp-card.out{filter:brightness(.4) saturate(.5);opacity:.75;transform:rotate(var(--rz, 0deg)) scale(.9)}
+.vp-card.pick{animation:vpPick 1s cubic-bezier(.3,1.25,.5,1) forwards;border-color:#ffe2a6;
+  box-shadow:0 0 0 3px rgba(255,226,166,.7), 0 0 50px rgba(255,195,120,.75), 0 24px 40px rgba(0,0,0,.45)}
+@keyframes vpPick{
+  0%{transform:translateY(-14px) scale(1.08) rotateY(0deg)}
+  55%{transform:translateY(-34px) scale(1.2) rotateY(200deg)}
+  100%{transform:translateY(-26px) scale(1.16) rotateY(360deg)}
+}
+
 /* bảng nhiệm vụ */
 .qs{position:fixed;inset:0;z-index:39;display:flex;align-items:center;justify-content:center;padding:16px;visibility:hidden}
 .qs::before{content:"";position:absolute;inset:0;background:rgba(16,8,14,.74);opacity:0;transition:opacity .4s ease}
@@ -1317,9 +1376,10 @@ img{user-select:none;-webkit-user-drag:none}
 <div class="prize" id="prize" role="dialog" aria-modal="true" aria-labelledby="pzTitle">
   <div class="pz-wrap" id="pzWrap">
     <div class="pz-card" id="pzCard">
-      <div class="pz-face pz-back" aria-hidden="true"><span class="pz-gift">🎁</span><span class="pz-hint">Phần quà của em là…</span></div>
+      <div class="pz-face pz-back" aria-hidden="true"><span class="pz-gift" id="pzBackIcon">🎁</span><span class="pz-hint" id="pzBackText">Phần quà của em là…</span></div>
       <div class="pz-face pz-front">
         <p class="pz-eyebrow" id="pzEyebrow">✦ Chúc mừng em ✦</p>
+        <p class="pz-cat" id="pzCat" hidden></p>
         <div class="pz-icon" id="pzIcon" aria-hidden="true"></div>
         <h3 class="pz-title" id="pzTitle"></h3>
         <p class="pz-text" id="pzText"></p>
@@ -1330,6 +1390,15 @@ img{user-select:none;-webkit-user-drag:none}
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- chọn voucher trong ô vừa trúng (màn 7) -->
+<div class="vp" id="vp" role="dialog" aria-modal="true" aria-labelledby="vpTitle">
+  <div class="vp-inner" id="vpInner">
+    <p class="vp-eyebrow" id="vpEyebrow"></p>
+    <h3 class="vp-title" id="vpTitle"></h3>
+    <div class="vp-cards" id="vpCards"></div>
   </div>
 </div>
 
@@ -1449,20 +1518,37 @@ const CONFIG = {
   WHEEL_SPINS: 3,              // số lượt quay ban đầu (làm nhiệm vụ để có thêm)
   WHEEL_GUARANTEE: true,       // true = chắc chắn trúng ít nhất 1 quà thật trong các lượt ban đầu
   WHEEL_SIZE_BY_CHANCE: false, // false = các ô bằng nhau; true = ô tỉ lệ cao trông to hơn (tỉ lệ trúng vẫn theo chance)
-  WHEEL_RESULTS: [],           // (tuỳ chọn) định sẵn kết quả: [3] → lượt 1 chắc chắn trúng ô số 3 (đếm từ 0)
+  WHEEL_MAX_WINS: 3,           // tối đa bao nhiêu phần quà (voucher) cho cả vòng quay, đủ rồi thì khoá vòng quay
+  WHEEL_RESULTS: [],           // (tuỳ chọn) định sẵn ô trúng từng lượt: [3] → lượt 1 chắc chắn vào ô số 3 (đếm từ 0)
   // Mỗi ô (xếp theo chiều kim đồng hồ, bắt đầu từ đỉnh):
-  //   icon · label = chữ trên vòng (\n để xuống dòng) · title = tên trên thẻ quà (bỏ trống thì dùng label)
-  //   text = mô tả trên thẻ · chance = tỉ lệ trúng (%), tổng nên bằng 100
-  //   jackpot: true = ô vàng đặc biệt · miss: true = ô "may mắn lần sau" (không có quà)
-  // Mỗi quà thật chỉ trúng được 1 lần: trúng rồi thì ô đó tối lại, tỉ lệ dồn sang các ô còn lại.
+  //   icon · label = chữ trên vòng (\n để xuống dòng) · title = tên đầy đủ · chance = tỉ lệ vào ô (%), tổng nên = 100
+  //   miss: true = ô "may mắn lần sau" · jackpot: true = ô vàng độc đắc (1 quà duy nhất, dùng text)
+  //   vouchers = các voucher trong ô: { icon, name, text, chance }. Vào ô này sẽ quay tiếp để chọn 1 voucher
+  //   theo chance (tỉ lệ trong ô). Ô có thể trúng nhiều lần, nhưng mỗi voucher chỉ trúng 1 lần.
   WHEEL_PRIZES: [
-    { icon: "🧋", label: "Trà sữa", text: "Voucher các loại trà sữa em mong muốn, không giới hạn trong 1 tháng", chance: 24 },
-    { icon: "👟", label: "Shopping", text: "Voucher mua đôi giày mà em mong muốn", chance: 15 },
-    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Tiếc ghê! Nhưng đừng buồn nha, làm nhiệm vụ để có thêm lượt quay nè", chance: 14, miss: true },
-    { icon: "👑", label: "Quà\nđộc đắc", title: "Quà độc đắc", text: "Anh sẽ thực hiện một điều mà em mong muốn", chance: 5, jackpot: true },
-    { icon: "🍲", label: "Eat", text: "Voucher một bữa Haidilao thật no nê", chance: 18 },
-    { icon: "🏞️", label: "Du lịch", text: "Voucher du lịch 2 ngày 1 đêm ở Ninh Bình", chance: 10 },
-    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Hụt mất rồi! Làm nhiệm vụ để kiếm thêm lượt rồi quay tiếp nha", chance: 14, miss: true },
+    { icon: "🎟️", label: "Voucher\n1 tháng", title: "Voucher 1 tháng", chance: 17, vouchers: [
+      { icon: "🧋", name: "Trà sữa 1 tháng", text: "Trà sữa không giới hạn trong 1 tháng, em thích loại nào anh mua loại đó", chance: 60 },
+      { icon: "🍰", name: "Bánh ngọt 1 tháng", text: "Bánh ngọt thả ga trong 1 tháng, thèm là có liền", chance: 40 },
+    ] },
+    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Tiếc ghê! Nhưng đừng buồn nha, quay tiếp hoặc làm nhiệm vụ để có thêm lượt nè", chance: 15, miss: true },
+    { icon: "🛍️", label: "Shopping", title: "Shopping", chance: 12, vouchers: [
+      { icon: "👟", name: "Đôi giày em thích", text: "Voucher mua đôi giày mà em mong muốn", chance: 40 },
+      { icon: "👗", name: "Bộ quần áo xinh", text: "Voucher mua bộ quần áo em đang để ý", chance: 40 },
+      { icon: "👜", name: "Chiếc túi xách", text: "Voucher mua chiếc túi xách em mong muốn", chance: 20 },
+    ] },
+    { icon: "👑", label: "Quà\nđộc đắc", title: "Quà độc đắc", text: "Anh sẽ thực hiện một điều mà em mong muốn", chance: 4, jackpot: true },
+    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Hụt mất rồi! Quay lại lần nữa xem sao nha", chance: 15, miss: true },
+    { icon: "🍲", label: "Eat", title: "Eat", chance: 15, vouchers: [
+      { icon: "🍲", name: "Lẩu Haidilao", text: "Voucher một bữa lẩu Haidilao thật no nê", chance: 35 },
+      { icon: "🥘", name: "Lẩu Manwah", text: "Voucher một bữa lẩu Manwah", chance: 35 },
+      { icon: "🌶️", name: "Lẩu Thái", text: "Voucher một bữa lẩu Thái chua cay", chance: 30 },
+    ] },
+    { icon: "🧳", label: "Du lịch", title: "Du lịch", chance: 7, vouchers: [
+      { icon: "🛶", name: "Ninh Bình 2N1Đ", text: "Voucher du lịch 2 ngày 1 đêm ở Ninh Bình", chance: 45 },
+      { icon: "🏔️", name: "Sa Pa 2N1Đ", text: "Voucher du lịch 2 ngày 1 đêm ở Sa Pa", chance: 30 },
+      { icon: "🌄", name: "Cao Bằng 2N1Đ", text: "Voucher 2 ngày 1 đêm ở Cao Bằng, ngắm thác Bản Giốc", chance: 25 },
+    ] },
+    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Suýt nữa thôi! Cố lên, lượt sau chắc chắn may hơn", chance: 15, miss: true },
   ],
   // Nhiệm vụ kiếm thêm lượt quay. reward = số lượt thưởng. Xoá dòng nào không muốn dùng.
   //   photos: mở xem hết ảnh · video: xem hết video (tự ẩn nếu chưa có video)
@@ -2667,7 +2753,7 @@ const CONFIG = {
       o.connect(g); g.connect(c.destination);
       o.start(at); o.stop(at + dur + 0.03);
     },
-    tick() { if (this.ok()) this.tone(1900, this.ctx.currentTime, 0.04, 0.05, 'triangle', 650); },
+    tick(f) { if (this.ok()) this.tone(f || 1900, this.ctx.currentTime, 0.04, 0.05, 'triangle', 650); },
     win(big) {
       if (!this.ok()) return;
       const t = this.ctx.currentTime;
@@ -2688,23 +2774,31 @@ const CONFIG = {
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
   const mod = (a, m) => ((a % m) + m) % m;
   const escXml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const oneLine = (s) => String(s || '').replace(/\s*\n\s*/g, ' ');
 
-  const SL = (CONFIG.WHEEL_PRIZES || []).filter((p) => p && (p.label || p.title || p.icon));
+  // ---- dữ liệu: mỗi ô có danh sách voucher (ô độc đắc = 1 voucher; ô may mắn = không có) ----
+  const SL = (CONFIG.WHEEL_PRIZES || []).filter((p) => p && (p.label || p.title || p.icon)).map((p) => {
+    const vs = Array.isArray(p.vouchers) ? p.vouchers.filter((v) => v && (v.name || v.icon)) : [];
+    const vlist = p.miss ? [] : vs.length ? vs : [{ icon: p.icon, name: p.title || oneLine(p.label), text: p.text, chance: 1, solo: true }];
+    return Object.assign({}, p, { vlist, multi: vs.length > 1 });
+  });
   const NS = SL.length;
   const BASE_SPINS = Math.max(1, parseInt(CONFIG.WHEEL_SPINS, 10) || 3);
+  const HAS_MAX = parseInt(CONFIG.WHEEL_MAX_WINS, 10) > 0;
+  const MAX_WINS = HAS_MAX ? parseInt(CONFIG.WHEEL_MAX_WINS, 10) : Infinity;
   const chanceOf = (p) => Math.max(0, Number(p.chance) || 0);
-  const titleOf = (p) => fill(p.title || String(p.label || '').replace(/\s*\n\s*/g, ' '));
+  const titleOf = (p) => fill(p.title || oneLine(p.label));
   const labelOf = (p) => fill(p.label || p.title || '');
 
   // ---- trạng thái lưu trên máy: tải lại trang vẫn giữ lượt đã quay, quà đã trúng, nhiệm vụ đã làm ----
-  const SAVE_KEY = 'hapid-wheel-v2';
-  const st = { used: 0, bonus: 0, got: [], quests: {}, photos: [], video: 0 };
+  const SAVE_KEY = 'hapid-wheel-v3';
+  const st = { used: 0, bonus: 0, won: [], quests: {}, photos: [], video: 0 };
   try {
     if (params.get('reset') === '1') localStorage.removeItem(SAVE_KEY);
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s && typeof s === 'object') {
       st.used = Math.max(0, s.used | 0); st.bonus = Math.max(0, s.bonus | 0);
-      st.got = Array.isArray(s.got) ? s.got.filter((i) => Number.isInteger(i) && SL[i] && !SL[i].miss) : [];
+      st.won = Array.isArray(s.won) ? s.won.filter((x) => Array.isArray(x) && SL[x[0]] && SL[x[0]].vlist[x[1]]) : [];
       st.quests = s.quests && typeof s.quests === 'object' ? s.quests : {};
       st.photos = Array.isArray(s.photos) ? s.photos.filter(Number.isInteger) : [];
       st.video = Math.min(1, Math.max(0, +s.video || 0));
@@ -2712,14 +2806,19 @@ const CONFIG = {
   } catch (_) {}
   const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
   const spinsLeft = () => BASE_SPINS + st.bonus - st.used;
+  const wins = () => st.won.length;
+  const maxed = () => wins() >= MAX_WINS;
+  const hasWon = (s, v) => st.won.some((x) => x[0] === s && x[1] === v);
+  const remainingV = (s) => SL[s].vlist.map((_, v) => v).filter((v) => !hasWon(s, v));
+  const exhausted = (s) => !SL[s].miss && remainingV(s).length === 0;
   Track.photo = (i) => { if (!st.photos.includes(i)) { st.photos.push(i); save(); } };
   Track.video = (k) => { if (k > st.video + 0.02 || (k >= 1 && st.video < 1)) { st.video = Math.min(1, k); save(); } };
 
-  // ---- hình học: ô có tỉ lệ cao thì rộng hơn (có giới hạn nhỏ nhất để chữ vẫn vừa) ----
+  // ---- hình học các ô ----
   const SIZES = (() => {
     if (!NS) return [];
     const eq = 360 / NS, tot = SL.reduce((s, p) => s + chanceOf(p), 0);
-    if (CONFIG.WHEEL_SIZE_BY_CHANCE === false || tot <= 0 || NS === 1) return SL.map(() => eq);
+    if (CONFIG.WHEEL_SIZE_BY_CHANCE !== true || tot <= 0 || NS === 1) return SL.map(() => eq);
     const MIN = Math.min(34, eq * 0.8), MAX = Math.max(eq, Math.min(130, 360 - MIN * (NS - 1)));
     let sz = SL.map((p) => (chanceOf(p) / tot) * 360);
     for (let it = 0; it < 8; it++) {
@@ -2747,7 +2846,7 @@ const CONFIG = {
     return `M0 0L${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}Z`;
   }
   const slicePath = (i) => arcPath(STARTS[i], STARTS[i] + SIZES[i]);
-  // màu: quà thường xen kẽ tông hồng, ô độc đắc màu vàng, ô "may mắn lần sau" tím nhạt
+  // màu: ô quà xen kẽ tông hồng, ô độc đắc vàng, ô may mắn lần sau tím nhạt
   const PAL = [['#f9b6cb', '#7a2f4c'], ['#fff1f5', '#a3466a'], ['#ee8aab', '#ffffff'], ['#fde0ea', '#9a3d62']];
   const COLORS = (() => {
     const out = [];
@@ -2767,7 +2866,7 @@ const CONFIG = {
     face: $('#whFace'), hub: $('#whSpin'), ptr: $('#whPointer'), left: $('#whLeft'), won: $('#whWon'), next: $('#whNext'),
     halo: $('#whHalo'), quest: $('#whQuest'), badge: $('#whQuestBadge'), secret: $('#whSecret'),
     sharp: null, blur: null, hl: null, done: null,
-    angle: 0, spinning: false, raf: 0, idle: 0, idleLast: 0, seg: -1, tickAt: 0, blurQ: -1,
+    angle: 0, spinning: false, busy: false, raf: 0, idle: 0, idleLast: 0, seg: -1, tickAt: 0, blurQ: -1,
   };
   function buildWheel() {
     const lights = $('#whLights'); // đèn quanh viền
@@ -2819,9 +2918,10 @@ const CONFIG = {
     W7.sharp = $('.wh-sharp', W7.face); W7.blur = $('.wh-blurl', W7.face);
     W7.hl = $('#whHl'); W7.done = $('#whDone');
   }
-  function renderDone() { // ô quà đã trúng: tối lại + dấu ✓
+  function renderDone() { // ô đã hết voucher: tối lại + dấu ✓
     if (!W7.done) return;
-    W7.done.innerHTML = st.got.map((i) => {
+    W7.done.innerHTML = SL.map((p, i) => {
+      if (!exhausted(i)) return '';
       const c = STARTS[i] + SIZES[i] / 2;
       return `<path class="wh-done" d="${slicePath(i)}"/><g transform="rotate(${c.toFixed(2)})"><text class="wh-dmark" y="-36" font-size="9" text-anchor="middle" dominant-baseline="central">✓</text></g>`;
     }).join('');
@@ -2858,26 +2958,29 @@ const CONFIG = {
   function startIdle() { if (REDUCED || W7.idle || !NS) return; W7.idleLast = performance.now(); W7.idle = requestAnimationFrame(idleFrame); }
   function stopIdle() { cancelAnimationFrame(W7.idle); W7.idle = 0; }
 
-  // ---- chọn kết quả theo tỉ lệ đã cấu hình ----
+  // ---- chọn kết quả theo tỉ lệ ----
+  const weighted = (items, w) => {
+    const tot = w.reduce((a, b) => a + b, 0);
+    if (tot <= 0) return items[(Math.random() * items.length) | 0];
+    let r = Math.random() * tot;
+    for (let i = 0; i < items.length; i++) { r -= w[i]; if (r < 0) return items[i]; }
+    return items[items.length - 1];
+  };
   function pickSlice() {
     const spinNo = st.used;
-    const fixed = CONFIG.WHEEL_RESULTS || [];
-    const f = fixed[spinNo];
-    if (Number.isInteger(f) && SL[f] && (SL[f].miss || !st.got.includes(f))) return f;
-    const reserved = fixed.slice(spinNo + 1).filter(Number.isInteger);
-    // lượt ban đầu cuối cùng mà vẫn chưa trúng quà thật → bỏ các ô "may mắn lần sau"
-    const forceReal = CONFIG.WHEEL_GUARANTEE !== false && st.got.length === 0 && spinNo === BASE_SPINS - 1;
-    let w = SL.map((p, i) => {
-      if (p.miss) return forceReal ? 0 : chanceOf(p);
-      if (st.got.includes(i) || reserved.includes(i)) return 0;
-      return chanceOf(p);
-    });
-    let tot = w.reduce((a, b) => a + b, 0);
-    if (tot <= 0) { w = SL.map((p) => (p.miss ? 1 : 0)); tot = w.reduce((a, b) => a + b, 0); }
-    if (tot <= 0) return (Math.random() * NS) | 0;
-    let r = Math.random() * tot;
-    for (let i = 0; i < NS; i++) { r -= w[i]; if (r < 0) return i; }
-    return NS - 1;
+    const f = (CONFIG.WHEEL_RESULTS || [])[spinNo];
+    if (Number.isInteger(f) && SL[f] && (SL[f].miss || !exhausted(f))) return f;
+    // lượt ban đầu cuối cùng mà vẫn chưa trúng quà nào → bỏ các ô "may mắn lần sau"
+    const forceReal = CONFIG.WHEEL_GUARANTEE !== false && wins() === 0 && spinNo === BASE_SPINS - 1;
+    const idx = SL.map((_, i) => i);
+    let w = SL.map((p, i) => (p.miss ? (forceReal ? 0 : chanceOf(p)) : exhausted(i) ? 0 : chanceOf(p)));
+    if (w.every((x) => x <= 0)) w = SL.map((p) => (p.miss ? 1 : 0));
+    if (w.every((x) => x <= 0)) return (Math.random() * NS) | 0;
+    return weighted(idx, w);
+  }
+  function pickVoucher(s) {
+    const rem = remainingV(s);
+    return weighted(rem, rem.map((v) => Math.max(0, Number(SL[s].vlist[v].chance) || 0)));
   }
   // tiến độ quay theo thời gian: tăng tốc êm → giảm tốc dài (vận tốc liên tục, không giật)
   function spinCurve(T, a) {
@@ -2891,9 +2994,10 @@ const CONFIG = {
     };
   }
   function spin() {
-    if (W7.spinning || spinsLeft() <= 0 || !NS || current !== 7 || Prize.open || Quest.open) return;
+    if (W7.busy || W7.spinning || spinsLeft() <= 0 || maxed() || !NS || current !== 7 || Prize.open || Quest.open || Picker.isOpen) return;
     Sfx.init();
     stopIdle();
+    W7.busy = true;
     W7.spinning = true;
     W7.hub.disabled = true;
     screens[7].classList.add('wh-spinning');
@@ -2931,18 +3035,26 @@ const CONFIG = {
     screens[7].classList.remove('wh-spinning');
     st.used++;
     const p = SL[k];
-    if (!p.miss && !st.got.includes(k)) st.got.push(k);
-    save();
     W7.hl.setAttribute('d', slicePath(k));
     W7.hl.classList.add('on');
-    if (p.miss) { Sfx.miss(); buzz(60); }
-    else {
-      Sfx.win(p.jackpot); buzz([25, 50, 25]);
-      const s = screens[7];
-      s.classList.add('wh-party');
-      setTimeout(() => s.classList.remove('wh-party'), 2400);
+    if (p.miss) {
+      save();
+      Sfx.miss(); buzz(60);
+      setTimeout(() => { if (alive(g)) Prize.showMiss(k); }, REDUCED ? 150 : 520);
+      return;
     }
-    setTimeout(() => { if (alive(g)) Prize.show(k); }, REDUCED ? 250 : 800);
+    const v = pickVoucher(k);
+    st.won.push([k, v]); // lưu ngay (tải lại giữa chừng vẫn giữ quà)
+    save();
+    Sfx.win(p.jackpot); buzz([25, 50, 25]);
+    const s = screens[7];
+    s.classList.add('wh-party');
+    setTimeout(() => s.classList.remove('wh-party'), 2400);
+    setTimeout(() => {
+      if (!alive(g)) return;
+      if (p.multi) Picker.run(k, v, (rect) => Prize.showVoucher(k, v, rect));
+      else Prize.showVoucher(k, v, null);
+    }, REDUCED ? 250 : 800);
   }
   function floatText(el, text) {
     const r = el.getBoundingClientRect();
@@ -2960,12 +3072,13 @@ const CONFIG = {
     a.onfinish = () => s.remove();
   }
   function syncChips() {
-    if (W7.won.children.length > st.got.length) W7.won.innerHTML = '';
-    for (let n = W7.won.children.length; n < st.got.length; n++) {
-      const p = SL[st.got[n]];
+    if (W7.won.children.length > st.won.length) W7.won.innerHTML = '';
+    for (let n = W7.won.children.length; n < st.won.length; n++) {
+      const [s, v] = st.won[n];
+      const vo = SL[s].vlist[v];
       const c = document.createElement('span');
-      c.className = 'wh-chip' + (p.jackpot ? ' gold' : '');
-      c.textContent = `${p.icon || '🎁'} ${titleOf(p)}`;
+      c.className = 'wh-chip' + (SL[s].jackpot ? ' gold' : '');
+      c.textContent = `${vo.icon || SL[s].icon || '🎁'} ${fill(vo.name)}`;
       W7.won.appendChild(c);
     }
   }
@@ -2975,45 +3088,152 @@ const CONFIG = {
     const qs = Quest.list();
     const remaining = qs.filter((q) => Quest.status(q) !== 'claimed').length;
     const claimable = qs.filter((q) => Quest.status(q) === 'done').length;
-    if (left > 0) W7.left.innerHTML = `Em ${st.used === 0 ? 'có' : 'còn'} <b>${left}</b> lượt quay`;
-    else W7.left.textContent = remaining ? 'Hết lượt rồi! Làm nhiệm vụ để kiếm thêm lượt nha 🎯' : 'Hết lượt rồi, chụp màn hình lại để “đòi” quà anh nhé 😚';
-    W7.hub.disabled = left <= 0 || W7.spinning || Prize.open || Quest.open;
+    const tally = HAS_MAX ? ` · quà <b>${wins()}/${MAX_WINS}</b>` : '';
+    if (maxed()) W7.left.innerHTML = `Em đã nhận đủ <b>${MAX_WINS}</b> phần quà rồi 🎉 Tham nữa là anh hết tiền á 😭`;
+    else if (left > 0) W7.left.innerHTML = `Em ${st.used === 0 ? 'có' : 'còn'} <b>${left}</b> lượt quay${tally}`;
+    else W7.left.innerHTML = remaining ? `Hết lượt rồi! Làm nhiệm vụ để kiếm thêm lượt nha 🎯${tally}` : 'Hết lượt rồi, chụp màn hình lại để “đòi” quà anh nhé 😚';
+    W7.hub.disabled = left <= 0 || maxed() || W7.busy || W7.spinning || Prize.open || Quest.open || Picker.isOpen;
     syncChips();
-    W7.quest.hidden = !qs.length;
+    W7.quest.hidden = !qs.length || maxed();
     W7.badge.textContent = claimable ? `${claimable} quà chờ nhận` : `${qs.length - remaining}/${qs.length}`;
     W7.quest.classList.toggle('glow', claimable > 0 || (left <= 0 && remaining > 0));
     if (st.used > 0) W7.next.classList.add('show');
   }
+
+  // ---- chọn voucher trong ô vừa trúng: thẻ bay ra, luồng sáng chạy qua từng thẻ rồi dừng ----
+  const Picker = {
+    el: $('#vp'), cards: $('#vpCards'), isOpen: false, timers: [],
+    later(fn, ms) { this.timers.push(setTimeout(fn, ms)); },
+    clear() { this.timers.forEach(clearTimeout); this.timers = []; },
+    run(k, v, done) {
+      const p = SL[k];
+      this.clear();
+      this.isOpen = true;
+      $('#vpEyebrow').textContent = `✦ Ô ${titleOf(p)} ✦`;
+      $('#vpTitle').textContent = 'Đang chọn voucher cho em…';
+      const n = p.vlist.length;
+      const used = (i) => i !== v && hasWon(k, i);
+      const els = p.vlist.map((vo, i) => {
+        const c = document.createElement('div');
+        c.className = 'vp-card' + (used(i) ? ' used' : '');
+        c.style.setProperty('--i', i);
+        c.style.setProperty('--rz', ((i - (n - 1) / 2) * 3.5).toFixed(1) + 'deg');
+        c.innerHTML = `<span class="ic" aria-hidden="true">${escXml(vo.icon || p.icon || '🎁')}</span><span class="nm">${escXml(fill(vo.name))}</span>`;
+        return c;
+      });
+      this.cards.replaceChildren(...els);
+      this.el.classList.remove('closing');
+      this.el.classList.add('open');
+      // luồng sáng: chạy vài vòng qua các thẻ còn lại, chậm dần rồi dừng đúng thẻ đã chọn
+      const order = p.vlist.map((_, i) => i).filter((i) => !used(i));
+      const tIdx = order.indexOf(v);
+      const loops = REDUCED || order.length < 2 ? 0 : Math.max(2, Math.ceil(16 / order.length));
+      const steps = loops * order.length + tIdx + 1;
+      let t = REDUCED ? 150 : 900 + n * 85;
+      for (let s = 0; s < steps; s++) {
+        const idx = order[s % order.length];
+        const last = s === steps - 1;
+        this.later(() => {
+          els.forEach((e) => e.classList.remove('on'));
+          els[idx].classList.add('on');
+          Sfx.tick(last ? 2400 : 1700 + (s % 3) * 120);
+          if (steps - s < 5) buzz(8);
+        }, t);
+        const q = steps > 1 ? s / (steps - 1) : 1;
+        t += 55 + 430 * Math.pow(q, 2.4);
+      }
+      // dừng: thẻ được chọn bay lên xoay một vòng, các thẻ khác mờ đi
+      this.later(() => {
+        els.forEach((e, i) => { if (i !== v) e.classList.add('out'); });
+        els[v].classList.remove('on');
+        els[v].classList.add('pick');
+        $('#vpTitle').textContent = 'Voucher của em là…';
+        Sfx.sparkle(); buzz(20);
+      }, t + 120);
+      this.later(() => {
+        const r = els[v].getBoundingClientRect();
+        this.hide(true);
+        done(r);
+      }, t + 120 + (REDUCED ? 200 : 1050));
+    },
+    hide(fade) {
+      this.clear();
+      if (!this.isOpen) return;
+      this.isOpen = false;
+      if (!fade) { this.el.classList.remove('open', 'closing'); return; }
+      this.el.classList.add('closing');
+      setTimeout(() => { if (!this.isOpen) this.el.classList.remove('open', 'closing'); }, 460);
+    },
+  };
 
   // ---- thẻ quà: bay ra, lật 3D để lộ phần quà ----
   const Prize = {
     el: $('#prize'), wrap: $('#pzWrap'), card: $('#pzCard'), open: false, k: -1, timers: [],
     later(fn, ms) { this.timers.push(setTimeout(fn, ms)); },
     clear() { this.timers.forEach(clearTimeout); this.timers = []; },
-    show(k) {
-      const p = SL[k];
-      this.k = k; this.open = true;
-      this.card.classList.toggle('is-jackpot', !!p.jackpot);
-      this.card.classList.toggle('is-miss', !!p.miss);
-      $('#pzEyebrow').textContent = p.miss ? '✦ Ôi tiếc quá ✦' : p.jackpot ? '✦ Trúng độc đắc rồi ✦' : '✦ Chúc mừng em ✦';
-      $('#pzIcon').textContent = p.icon || '🎁';
-      $('#pzTitle').textContent = titleOf(p);
-      $('#pzText').textContent = fill(p.text || '');
+    setup(k, v, fromPick) {
+      const p = SL[k], miss = !!p.miss, jack = !!p.jackpot;
+      const vo = miss ? null : p.vlist[v];
+      this.k = k;
+      this.card.classList.toggle('is-jackpot', jack);
+      this.card.classList.toggle('is-miss', miss);
+      this.card.classList.toggle('is-voucher', !!fromPick);
+      $('#pzEyebrow').textContent = miss ? '✦ Ôi tiếc quá ✦' : jack ? '✦ Trúng độc đắc rồi ✦' : '✦ Chúc mừng em ✦';
+      const cat = $('#pzCat');
+      cat.hidden = miss || !p.multi;
+      cat.textContent = p.multi ? `${p.icon || ''} Voucher ${titleOf(p)}`.trim() : '';
+      $('#pzIcon').textContent = miss ? p.icon || '🍀' : vo.icon || p.icon || '🎁';
+      $('#pzTitle').textContent = miss ? titleOf(p) : fill(vo.name);
+      $('#pzText').textContent = fill(miss ? p.text : vo.text || '');
       $('#pzFrom').textContent = CONFIG.FROM_NAME || 'anh';
-      $('#pzOk').textContent = p.miss ? 'Đóng' : 'Nhận quà 💝';
-      $('#pzQuest').hidden = !(p.miss && Quest.list().some((q) => Quest.status(q) !== 'claimed'));
+      $('#pzOk').textContent = miss ? 'Đóng' : 'Nhận quà 💝';
+      $('#pzQuest').hidden = !(miss && !maxed() && Quest.list().some((q) => Quest.status(q) !== 'claimed'));
+      $('#pzBackIcon').textContent = fromPick ? vo.icon || p.icon || '🎁' : '🎁';
+      $('#pzBackText').textContent = fromPick ? fill(vo.name) : 'Phần quà của em là…';
       this.card.classList.remove('turned');
       this.wrap.getAnimations().forEach((a) => a.cancel());
       this.el.classList.remove('closing');
       this.el.classList.add('open');
+      this.open = true;
+    },
+    // ô may mắn lần sau: hiện thẻ ngay, rơi xuống nảy nhẹ
+    showMiss(k) {
+      this.clear();
+      this.setup(k, -1, false);
+      this.card.style.transition = 'none';
+      this.card.classList.add('turned');
+      reflow(this.card);
+      this.card.style.transition = '';
       this.wrap.animate([
-        { transform: 'translate3d(0,60px,-320px) rotateX(28deg) scale(.55)', opacity: 0 },
-        { transform: 'translate3d(0,0,0) rotateX(0deg) scale(1)', opacity: 1 },
-      ], { duration: REDUCED ? 200 : 750, easing: 'cubic-bezier(.16,1,.3,1)' });
+        { transform: 'translate3d(0,-60px,0) rotateZ(-4deg) scale(.9)', opacity: 0 },
+        { transform: 'translate3d(0,8px,0) rotateZ(1.5deg) scale(1)', opacity: 1, offset: 0.6 },
+        { transform: 'translate3d(0,0,0) rotateZ(0deg) scale(1)', opacity: 1 },
+      ], { duration: REDUCED ? 200 : 650, easing: 'cubic-bezier(.3,1.2,.5,1)' });
+      this.later(() => $('#pzOk').focus({ preventScroll: true }), REDUCED ? 100 : 500);
+    },
+    // voucher: bay ra (từ thẻ vừa được chọn nếu có), lật 3D để lộ chi tiết voucher
+    showVoucher(k, v, fromRect) {
+      this.clear();
+      const p = SL[k];
+      this.setup(k, v, !!fromRect);
+      if (fromRect && !REDUCED) {
+        const b = this.wrap.getBoundingClientRect();
+        const dx = fromRect.left + fromRect.width / 2 - (b.left + b.width / 2);
+        const dy = fromRect.top + fromRect.height / 2 - (b.top + b.height / 2);
+        const s = fromRect.width / b.width;
+        this.wrap.animate([
+          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${s.toFixed(3)})` },
+          { transform: 'translate3d(0,0,0) scale(1)' },
+        ], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+      } else {
+        this.wrap.animate([
+          { transform: 'translate3d(0,60px,-320px) rotateX(28deg) scale(.55)', opacity: 0 },
+          { transform: 'translate3d(0,0,0) rotateX(0deg) scale(1)', opacity: 1 },
+        ], { duration: REDUCED ? 200 : 750, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
       this.later(() => {
         this.card.classList.add('turned');
         this.later(() => {
-          if (p.miss) { buzz(40); return; }
           const r = this.wrap.getBoundingClientRect();
           const x = r.left + r.width / 2, y = r.top + r.height * 0.42;
           burst(x, y, REDUCED ? 20 : p.jackpot ? 110 : 80);
@@ -3025,12 +3245,13 @@ const CONFIG = {
           buzz(30);
         }, REDUCED ? 50 : 380);
         this.later(() => $('#pzOk').focus({ preventScroll: true }), REDUCED ? 100 : 950);
-      }, REDUCED ? 250 : 1100);
+      }, REDUCED ? 250 : fromRect ? 850 : 1100);
     },
     close(then) {
       if (!this.open) return;
       this.clear();
       this.open = false;
+      W7.busy = false;
       const a = this.wrap.animate([
         { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
         { transform: 'translate3d(0,30px,-120px) scale(.85)', opacity: 0 },
@@ -3127,7 +3348,7 @@ const CONFIG = {
       }).join('');
     },
     show() {
-      if (this.open || current !== 7) return;
+      if (this.open || current !== 7 || W7.busy) return;
       Sfx.init();
       this.open = true;
       Game.stop(true);
@@ -3249,7 +3470,7 @@ const CONFIG = {
   // trái tim ẩn trên màn hình vòng quay
   function placeSecret() {
     const q = QDEF.find((x) => x.type === 'heart');
-    if (!q || Quest.status(q) === 'claimed') { W7.secret.hidden = true; return; }
+    if (!q || Quest.status(q) === 'claimed' || maxed()) { W7.secret.hidden = true; return; }
     const spots = [[5, 24], [89, 31], [6, 66], [88, 72], [10, 90], [84, 12]];
     const [x, y] = spots[(Math.random() * spots.length) | 0];
     W7.secret.style.left = x + '%';
@@ -3286,9 +3507,10 @@ const CONFIG = {
   hooks[7] = {
     enter() {
       cancelAnimationFrame(W7.raf);
+      Picker.hide();
       Prize.hide();
       Quest.hide();
-      W7.spinning = false;
+      W7.spinning = false; W7.busy = false;
       screens[7].classList.remove('wh-spinning', 'wh-party');
       if (W7.hl) W7.hl.classList.remove('on');
       renderDone();
@@ -3299,9 +3521,10 @@ const CONFIG = {
     leave() {
       cancelAnimationFrame(W7.raf);
       stopIdle();
+      Picker.hide();
       Prize.hide();
       Quest.hide();
-      W7.spinning = false;
+      W7.spinning = false; W7.busy = false;
       screens[7].classList.remove('wh-spinning', 'wh-party');
     },
   };

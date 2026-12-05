@@ -25,8 +25,9 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
 | `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
 | `FINAL_PHRASES`, `FINAL_MESSAGE`, `SIGNATURE` | Nội dung màn cuối |
-| `WHEEL_PRIZES` | Các ô của vòng quay, xếp theo chiều kim đồng hồ từ đỉnh: `{ icon, label, title, text, chance }`. `label` in trên vòng (`\n` để xuống dòng), `title` là tên trên thẻ quà, `text` là mô tả, `chance` là tỉ lệ trúng (%, tổng nên bằng 100). Thêm `jackpot: true` cho ô vàng đặc biệt, `miss: true` cho ô "may mắn lần sau". Mỗi quà thật chỉ trúng 1 lần |
+| `WHEEL_PRIZES` | Các ô của vòng quay, xếp theo chiều kim đồng hồ từ đỉnh: `{ icon, label, title, chance, vouchers }`. `label` in trên vòng (`\n` để xuống dòng), `chance` là tỉ lệ vào ô (%, tổng nên bằng 100). `vouchers` là danh sách `{ icon, name, text, chance }`: vào ô sẽ quay tiếp để chọn 1 voucher theo tỉ lệ trong ô; ô trúng được nhiều lần nhưng mỗi voucher chỉ 1 lần. `jackpot: true` = ô vàng độc đắc (1 quà, dùng `text`), `miss: true` = ô "may mắn lần sau" |
 | `WHEEL_SPINS` | Số lượt quay ban đầu (mặc định 3) |
+| `WHEEL_MAX_WINS` | Tối đa bao nhiêu phần quà cho cả vòng quay. Nhận đủ thì vòng quay khoá lại |
 | `WHEEL_GUARANTEE` | `true` = chắc chắn trúng ít nhất 1 quà thật trong các lượt ban đầu |
 | `WHEEL_SIZE_BY_CHANCE` | `true` = ô tỉ lệ cao trông to hơn; `false` = các ô bằng nhau |
 | `WHEEL_RESULTS` | (Tuỳ chọn) định sẵn kết quả từng lượt theo số thứ tự ô, đếm từ 0. Vd `[3]` → lượt đầu chắc chắn trúng ô số 3 |
