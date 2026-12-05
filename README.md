@@ -25,15 +25,21 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
 | `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
 | `FINAL_PHRASES`, `FINAL_MESSAGE`, `SIGNATURE` | Nội dung màn cuối |
-| `WHEEL_PRIZES` | Các ô của vòng quay: `{ icon, label, text }`. `label` in trên vòng quay (`\n` để xuống dòng, nên ≤ 8 ký tự/dòng), `text` hiện trên thẻ quà khi trúng. Nên để 6–10 ô |
-| `WHEEL_SPINS` | Số lượt quay (mặc định 3). Không bao giờ trúng trùng một ô |
-| `WHEEL_RESULTS` | (Tuỳ chọn) định sẵn kết quả từng lượt theo số thứ tự ô, đếm từ 0. Vd `[4]` → lượt đầu luôn trúng ô thứ 5, các lượt sau ngẫu nhiên |
+| `WHEEL_PRIZES` | Các ô của vòng quay, xếp theo chiều kim đồng hồ từ đỉnh: `{ icon, label, title, text, chance }`. `label` in trên vòng (`\n` để xuống dòng), `title` là tên trên thẻ quà, `text` là mô tả, `chance` là tỉ lệ trúng (%, tổng nên bằng 100). Thêm `jackpot: true` cho ô vàng đặc biệt, `miss: true` cho ô "may mắn lần sau". Mỗi quà thật chỉ trúng 1 lần |
+| `WHEEL_SPINS` | Số lượt quay ban đầu (mặc định 3) |
+| `WHEEL_GUARANTEE` | `true` = chắc chắn trúng ít nhất 1 quà thật trong các lượt ban đầu |
+| `WHEEL_SIZE_BY_CHANCE` | `true` = ô tỉ lệ cao trông to hơn; `false` = các ô bằng nhau |
+| `WHEEL_RESULTS` | (Tuỳ chọn) định sẵn kết quả từng lượt theo số thứ tự ô, đếm từ 0. Vd `[3]` → lượt đầu chắc chắn trúng ô số 3 |
+| `MISSIONS` | Nhiệm vụ kiếm thêm lượt: `photos` (xem hết ảnh), `video` (xem hết video), `quiz` (trả lời câu hỏi), `code` (nhập mã bí mật), `tap` (chạm trái tim), `heart` (tìm trái tim ẩn). `reward` = số lượt thưởng |
 | `HER_NAME`, `FROM_NAME` | Tên người nhận / người gửi. Trong các đoạn chữ, `{HER}` và `{FROM}` được thay bằng hai tên này |
 
 ## Xem thử
 
 - `index.html?test=1`: bỏ qua đếm ngược, vào thẳng hộp quà
 - `index.html?screen=7`: mở thẳng màn số 7 (1–8)
+- `index.html?screen=7&reset=1`: xoá lượt quay, quà đã trúng và nhiệm vụ đã lưu trên máy (để thử lại từ đầu)
+
+Lượt quay và quà đã trúng được lưu trên trình duyệt của người xem, tải lại trang vẫn giữ nguyên.
 
 Nếu đã qua ngày `TARGET_DATE`, trang tự bắt đầu từ hộp quà.
 
