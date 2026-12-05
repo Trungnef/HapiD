@@ -495,21 +495,27 @@ img{user-select:none;-webkit-user-drag:none}
   outline:1px solid rgba(255,214,228,.09);outline-offset:-9px;
   box-shadow:0 24px 54px rgba(8,3,7,.35);
   text-align:left;overflow-y:auto;overscroll-behavior:contain;
-  font-size:clamp(17px, .4vw + 15px, 20.5px);font-weight:500;line-height:1.78;
-  color:#f6e6db;
+  /* thân thư: Cormorant Garamond nghiêng, mềm mại như viết tay nhưng vẫn dễ đọc */
+  font-family:var(--serif2);font-style:italic;font-weight:500;
+  font-size:clamp(19px, .45vw + 16.5px, 22.5px);line-height:1.74;letter-spacing:.008em;
+  color:#f8eae1;text-shadow:0 0 1px rgba(255,225,235,.25);
   scrollbar-width:thin;scrollbar-color:rgba(245,169,194,.45) transparent;
 }
 .letter::-webkit-scrollbar{width:6px}
 .letter::-webkit-scrollbar-thumb{background:rgba(245,169,194,.4);border-radius:6px}
 .letter:focus-visible{outline-color:var(--pink)}
-.letter p{margin-bottom:1em}
+.letter p{margin-bottom:.95em}
 .letter .l-head{
-  font-family:var(--serif);font-weight:600;font-size:1.02em;
-  letter-spacing:.14em;color:var(--pink);margin-bottom:1.1em;
+  font-family:var(--serif);font-style:normal;font-weight:600;font-size:.9em;
+  letter-spacing:.14em;color:var(--pink);margin-bottom:1.15em;
   text-shadow:0 0 10px rgba(255,160,200,.35);
 }
+.letter .l-greet{ /* dòng "Gửi …" */
+  font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.06em;
+  color:#ffdbe7;margin-bottom:.8em;text-shadow:0 0 10px rgba(255,170,205,.3);
+}
 .letter .l-sign{
-  font-family:var(--script);font-size:1.7em;line-height:1.3;white-space:pre-line;
+  font-family:var(--script);font-style:normal;font-size:1.6em;line-height:1.3;white-space:pre-line;
   text-align:right;margin:.9em 0 .2em;color:var(--pink);
   text-shadow:0 0 12px rgba(255,160,200,.4);
 }
@@ -2067,7 +2073,7 @@ const CONFIG = {
   }
   const letterBlocks = () => [
     { cls: 'l-head', text: fill(CONFIG.LETTER_TITLE) },
-    ...CONFIG.LETTER.map((t) => ({ cls: '', text: fill(t) })),
+    ...CONFIG.LETTER.map((t, i) => ({ cls: i === 0 ? 'l-greet' : '', text: fill(t) })),
     { cls: 'l-sign', text: fill(CONFIG.LETTER_SIGN) },
   ];
   const skipBtn = $('#letterSkip');
