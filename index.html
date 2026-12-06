@@ -1108,6 +1108,7 @@ img{user-select:none;-webkit-user-drag:none}
   animation:wvGlow 2s ease-in-out infinite;
 }
 .wh-voice[hidden]{display:none}
+.wh-tease{display:block;margin-top:6px;font-size:.92em;color:#ffd9a8;text-shadow:0 0 10px rgba(255,190,110,.35)}
 .wh-voice::after{ /* vệt sáng lướt qua */
   content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);
   background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);animation:wvShine 2.8s ease-in-out infinite;
@@ -1592,8 +1593,8 @@ img{user-select:none;-webkit-user-drag:none}
         </div>
       </div>
       <p class="wh-left" id="whLeft" aria-live="polite"></p>
-      <div class="wh-won" id="whWon"></div>
       <button class="wh-voice" id="whVoice" type="button" hidden><span class="wv-ic" aria-hidden="true">🔓</span><span class="wv-tx" id="whVoiceTx">Mở khoá +10 lượt quay</span><span class="wv-mic" aria-hidden="true">🎤</span></button>
+      <div class="wh-won" id="whWon"></div>
       <button class="wh-quest" id="whQuest" type="button" hidden><span aria-hidden="true">🎯</span> Nhiệm vụ thêm lượt <span class="badge" id="whQuestBadge"></span></button>
       <button class="btn wait" id="whNext" type="button" data-go="8">✦ Lời cuối ✦</button>
     </div>
@@ -3475,7 +3476,10 @@ const CONFIG = {
   const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
   const spinsLeft = () => BASE_SPINS + st.bonus - st.used;
   const wins = () => st.won.length;
-  const maxed = () => wins() >= MAX_WINS;
+  const capHit = () => wins() >= MAX_WINS;
+  // đã mở khoá bằng giọng nói → bỏ giới hạn số quà, quay tới khi hết lượt
+  const unlocked = () => { const q = QDEF.find((x) => x.type === 'voice'); return !!q && st.quests[q.id] === 'claimed'; };
+  const maxed = () => capHit() && !unlocked();
   const hasWon = (s, v) => st.won.some((x) => x[0] === s && x[1] === v);
   const remainingV = (s) => SL[s].vlist.map((_, v) => v).filter((v) => !hasWon(s, v));
   const exhausted = (s) => !SL[s].miss && remainingV(s).length === 0;
@@ -3764,15 +3768,19 @@ const CONFIG = {
     const qs = Quest.list();
     const remaining = qs.filter((q) => Quest.status(q) !== 'claimed').length;
     const claimable = qs.filter((q) => Quest.status(q) === 'done').length;
-    const tally = HAS_MAX ? ` · quà <b>${wins()}/${MAX_WINS}</b>` : '';
-    if (maxed()) W7.left.innerHTML = `Em đã nhận đủ <b>${MAX_WINS}</b> phần quà rồi 🎉 Thêm nữa là anh hết lúa á 😭`;
-    else if (left > 0) W7.left.innerHTML = `Em ${st.used === 0 ? 'có' : 'còn'} <b>${left}</b> lượt quay${tally}`;
+    const vq = qs.find((q) => q.type === 'voice'), vb = $('#whVoice');
+    const free = unlocked();
+    const tally = free ? ` · đã nhận <b>${wins()}</b> quà` : HAS_MAX ? ` · quà <b>${wins()}/${MAX_WINS}</b>` : '';
+    if (maxed()) {
+      W7.left.innerHTML = `Em đã nhận đủ <b>${MAX_WINS}</b> phần quà rồi 🎉 Thêm nữa là anh hết lúa á 😭` +
+        (vq && Quest.status(vq) !== 'claimed' ? `<span class="wh-tease">Nhưng… nếu em hét thật to “${escXml(fill(vq.phrase || ''))}” ${vq.times || 10} lần, anh sẽ mở khoá thêm ${Quest.reward(vq)} lượt nữa 😚</span>` : '');
+    }
+    else if (left > 0) W7.left.innerHTML = `Em ${st.used === 0 ? 'có' : 'còn'} <b>${left}</b> lượt quay${tally}` + (free ? '<span class="wh-tease">Đã mở khoá, quay thả ga tới khi hết lượt nha 🎉</span>' : '');
     else W7.left.innerHTML = remaining ? `Hết lượt rồi! Làm nhiệm vụ để kiếm thêm lượt nha 🎯${tally}` : 'Hết lượt rồi, chụp màn hình lại để “đòi” quà anh nhé 😚';
     W7.hub.disabled = left <= 0 || maxed() || W7.busy || W7.spinning || Prize.open || Quest.open || Picker.isOpen || Voice.open;
     syncChips();
     W7.quest.hidden = !qs.length || maxed();
-    const vq = qs.find((q) => q.type === 'voice'), vb = $('#whVoice');
-    vb.hidden = !vq || Quest.status(vq) === 'claimed' || maxed();
+    vb.hidden = !vq || Quest.status(vq) === 'claimed' || !maxed();
     if (vq) $('#whVoiceTx').textContent = Quest.status(vq) === 'done' ? `Nhận +${Quest.reward(vq)} lượt quay` : `Mở khoá +${Quest.reward(vq)} lượt quay`;
     W7.badge.textContent = claimable ? `${claimable} quà chờ nhận` : `${qs.length - remaining}/${qs.length}`;
     W7.quest.classList.toggle('glow', claimable > 0 || (left <= 0 && remaining > 0));
@@ -3986,7 +3994,7 @@ const CONFIG = {
         case 'quiz': return !!q.question && Array.isArray(q.answers) && q.answers.length > 0;
         case 'code': return !!q.code;
         case 'tap': case 'heart': return true;
-        case 'voice': return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+        case 'voice': return (capHit() || !!st.quests[q.id]) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
         default: return false;
       }
     },
