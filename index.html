@@ -1507,7 +1507,7 @@ img{user-select:none;-webkit-user-drag:none}
 @media (hover:hover){.pb-cam:hover{background:rgba(245,169,194,.28);box-shadow:0 0 28px rgba(255,150,190,.55)}}
 .pb-off small{font-family:var(--serif2);font-style:italic;font-size:15px;line-height:1.35;color:var(--cream-2);max-width:24em;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .pb-tray{
-  display:grid;grid-template-columns:repeat(4, 1fr);gap:7px;margin-top:12px;padding:12px 9px;border-radius:6px;
+  display:grid;grid-template-columns:repeat(4, 1fr) 4px repeat(4, 1fr);gap:5px;margin-top:12px;padding:12px 9px;border-radius:6px;
   background:
     radial-gradient(circle, rgba(239,233,223,.85) 0 1.6px, transparent 2.2px) 4px 3px/11px 6px repeat-x,
     radial-gradient(circle, rgba(239,233,223,.85) 0 1.6px, transparent 2.2px) 4px calc(100% - 3px)/11px 6px repeat-x,
@@ -1521,6 +1521,7 @@ img{user-select:none;-webkit-user-drag:none}
   transition:box-shadow .3s;
 }
 .pb-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pb-tdiv{justify-self:center;width:2px;background:repeating-linear-gradient(180deg, rgba(232,163,61,.75) 0 4px, transparent 4px 8px)}
 .pb-cell.has{cursor:pointer}
 .pb-cell.has::after{
   content:"↻";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -1590,6 +1591,10 @@ img{user-select:none;-webkit-user-drag:none}
 }
 .pb-chip .th{width:66px;height:50px;border-radius:10px;background-position:center;background-size:cover;border:2px solid rgba(255,214,228,.2);box-shadow:0 4px 10px rgba(0,0,0,.35);transition:border-color .3s, box-shadow .3s}
 .pb-chip.on{color:var(--cream);transform:translateY(-3px)}
+.pb-chip .th.own{display:flex;align-items:center;justify-content:center;background-color:rgba(255,255,255,.06);border-style:dashed}
+.pb-chip .th.own:empty::before{content:"＋";font-size:22px;color:var(--cream-2)}
+.pb-chip .th.own[style*="background-image"]::before{content:none}
+.pb-note{font-style:italic;font-size:13.5px;line-height:1.4;color:var(--cream-3)}
 .pb-chip.on .th{border-color:var(--pink);box-shadow:0 0 0 3px rgba(245,169,194,.25), 0 8px 18px rgba(255,120,170,.38)}
 .pb-chip:focus-visible{outline:none}
 .pb-chip:focus-visible .th{border-color:var(--cream)}
@@ -1640,7 +1645,8 @@ img{user-select:none;-webkit-user-drag:none}
   .pb-sign{margin:0 -9px 11px;border-radius:26px 26px 10px 10px}
   .pb-top{padding:0 2px 10px}
   .pb-screen{border-width:3px;border-radius:12px}
-  .pb-tray{margin-top:10px;padding:11px 7px;gap:6px}
+  .pb-tray{margin-top:10px;padding:11px 6px;gap:3px;grid-template-columns:repeat(4, 1fr) 3px repeat(4, 1fr)}
+  .pb-cell{font-size:9.5px}
   .pb-panel{padding:12px;gap:12px;border-radius:20px}
 }
 /* máy tính: máy ảnh lớn bên trái, tuỳ chỉnh bên phải */
@@ -1906,7 +1912,7 @@ img{user-select:none;-webkit-user-drag:none}
       <div class="pb-head">
         <p class="eyebrow rv" style="--rv:0" data-depth="4">✦ Photobooth của hai đứa ✦</p>
         <h2 class="title rv rv-write" style="--rv:1" data-depth="9"><span class="ink">Say Cheese</span></h2>
-        <p class="sub rv" style="--rv:2" data-depth="6">Chụp 4 kiểu thật xinh, máy sẽ in ra 2 dải ảnh phim cho hai đứa mình 🎞️</p>
+        <p class="sub rv" style="--rv:2" data-depth="6">Chụp 8 kiểu thật xinh, máy in ra 2 dải ảnh phim, mỗi dải 4 kiểu cho hai đứa mình 🎞️</p>
       </div>
       <div class="pb-stage rv" style="--rv:3" id="pbStage">
         <div class="pb-booth" id="pbBooth">
@@ -1931,19 +1937,22 @@ img{user-select:none;-webkit-user-drag:none}
       </div>
       <div class="pb-acts rv" style="--rv:4">
         <div class="pb-btns">
-          <button class="pb-go" id="pbGo" type="button"><span class="dot" aria-hidden="true"></span><span id="pbGoTx">Chụp 4 kiểu</span></button>
+          <button class="pb-go" id="pbGo" type="button"><span class="dot" aria-hidden="true"></span><span id="pbGoTx">Chụp 8 kiểu</span></button>
           <button class="pb-alt pb-stop" id="pbStop" type="button" hidden>⏹ Dừng chụp</button>
+          <button class="pb-alt" id="pbNow" type="button" hidden>🖨️ In luôn</button>
           <button class="pb-alt" id="pbRedo" type="button" hidden>🔁 Chụp lại từ đầu</button>
           <button class="pb-alt" id="pbAlt" type="button">🖼️ Chọn ảnh có sẵn</button>
         </div>
         <p class="pb-msg" id="pbMsg" aria-live="polite"></p>
         <input type="file" id="pbFile" accept="image/*" multiple hidden>
+        <input type="file" id="pbSceneFile" accept="image/*" hidden>
       </div>
       <div class="pb-panel rv" style="--rv:5" id="pbPanel">
         <div class="pb-prev"><canvas id="pbPrev" width="130" height="200" aria-label="Xem trước bản in"></canvas><span>Xem trước</span></div>
         <div class="pb-pbody">
           <div class="pb-tabs" role="tablist" aria-label="Tuỳ chỉnh ảnh in">
             <button class="pb-tab on" type="button" role="tab" data-tab="filter">🎞️ Filter</button>
+            <button class="pb-tab" type="button" role="tab" data-tab="scene">🌄 Phông chụp</button>
             <button class="pb-tab" type="button" role="tab" data-tab="frame">🖼️ Khung</button>
             <button class="pb-tab" type="button" role="tab" data-tab="bg">🎨 Nền thẻ</button>
             <button class="pb-tab" type="button" role="tab" data-tab="font">✍️ Chữ</button>
@@ -1951,6 +1960,10 @@ img{user-select:none;-webkit-user-drag:none}
             <button class="pb-tab" type="button" role="tab" data-tab="timer">⏱️ Hẹn giờ</button>
           </div>
           <div class="pb-pane" data-pane="filter"><div class="pb-chips" id="pbFilters"></div></div>
+          <div class="pb-pane" data-pane="scene" hidden>
+            <div class="pb-chips" id="pbScenes"></div>
+            <p class="pb-note" id="pbSceneNote"></p>
+          </div>
           <div class="pb-pane" data-pane="frame" hidden><div class="pb-opts" id="pbFrames"></div></div>
           <div class="pb-pane" data-pane="bg" hidden><div class="pb-sws" id="pbBgs"></div></div>
           <div class="pb-pane" data-pane="font" hidden>
@@ -2245,7 +2258,7 @@ const CONFIG = {
   ],
 
   // Màn Photobooth (sau vòng quay): chụp 4 kiểu bằng camera (hoặc chọn ảnh có sẵn),
-  // in ra 1 tờ gồm 2 dải ảnh giống hệt nhau, mỗi dải 4 ảnh, có filter phim.
+  // tổng 8 kiểu, in ra 1 tờ gồm 2 dải: dải 1 là kiểu 1–4, dải 2 là kiểu 5–8, có filter phim.
   // Các giá trị dưới đây là mặc định; em vẫn tự đổi được ngay trên trang (trang nhớ lựa chọn của em).
   PHOTOBOOTH: {
     CAPTION: "Happy Birthday",        // chữ chính dưới mỗi dải ảnh
@@ -2253,7 +2266,10 @@ const CONFIG = {
     DATE_STAMP: true,                 // in ngày màu cam ở góc mỗi ảnh như máy phim
     COUNTDOWN: 10,                    // đếm ngược trước mỗi kiểu (giây): 3, 5 hoặc 10
     MODE: "auto",                     // "auto" = chụp liền 4 kiểu, "manual" = bấm nút cho từng kiểu
-    POSES: ["Cười thật tươi nào 😁", "Tạo dáng đáng yêu nhất 🥰", "Làm mặt xấu chút đi 😜", "Thả tim cho anh nào 💗"],
+    POSES: ["Cười thật tươi nào 😁", "Tạo dáng đáng yêu nhất 🥰", "Làm mặt xấu chút đi 😜", "Thả tim cho anh nào 💗",
+            "Chu môi đáng yêu nè 😗", "Giơ tay chữ V nào ✌️", "Ngầu lên một chút 😎", "Kiểu cuối, cười thật xinh nha 📸"],
+    SCENE: "none",         // phông sau lưng: none, blur, studio, pastel, cloud, bday, bokeh, sakura,
+                           // sunset, galaxy, y2k, curtain, aurora, hearts (em còn chọn được ảnh riêng trên trang)
     FILTER: "warm",        // warm, cool, rose, pola, cine, retro, bw
     FRAME: "film",         // film (phim 35mm), classic (cổ điển), polaroid, minimal (bo tròn)
     BACKGROUND: "cream",   // cream, white, blush, butter, mint, lilac, sky, kraft, wine, navy, black,
@@ -4891,7 +4907,7 @@ const CONFIG = {
   /* ---------------- 9. photobooth: 4 kiểu → 2 dải ảnh phim giống hệt nhau ---------------- */
   const PBC = Object.assign({
     CAPTION: 'Happy Birthday', SUBCAPTION: '{HER} ♡ {FROM}', DATE_STAMP: true, COUNTDOWN: 10, MODE: 'auto', POSES: [],
-    FILTER: 'warm', FRAME: 'film', BACKGROUND: 'cream', FONT: 'vibes', TONE: 'auto',
+    FILTER: 'warm', SCENE: 'none', FRAME: 'film', BACKGROUND: 'cream', FONT: 'vibes', TONE: 'auto',
   }, CONFIG.PHOTOBOOTH || {});
   // mỗi filter: đường cong tông (con = tương phản, gam = sáng trung tính, fade = nâng đen, cap = hạ trắng),
   // ám màu vùng tối (sh) / vùng sáng (hi) theo R,G,B, bão hoà (sat), hạt phim, tối góc, lọt sáng, loé đỏ (hal)
@@ -4958,7 +4974,191 @@ const CONFIG = {
   const PB_TIMERS = [3, 5, 10];
   if (!PB_TIMERS.includes(+PBC.COUNTDOWN) && +PBC.COUNTDOWN > 0) { PB_TIMERS.push(+PBC.COUNTDOWN); PB_TIMERS.sort((a, b) => a - b); }
   const PB_MODES = [{ id: 'auto', name: '⚡ Tự động liên tục' }, { id: 'manual', name: '👆 Bấm từng kiểu' }];
-  const PB_N = 4;
+  const PB_N = 8;    // tổng số kiểu chụp
+  const PB_PER = 4;  // mỗi dải 4 kiểu → dải 1 = kiểu 1–4, dải 2 = kiểu 5–8
+  // phông nền sau lưng người chụp (AI tách người ngay trên máy). Vẽ bằng code nên không cần file ảnh.
+  const PB_SCENES = [
+    { id: 'none', name: 'Phông thật' },
+    { id: 'blur', name: 'Xoá phông' },
+    { id: 'studio', name: 'Studio kem' },
+    { id: 'pastel', name: 'Hồng pastel' },
+    { id: 'cloud', name: 'Mây pastel' },
+    { id: 'bday', name: 'Tiệc sinh nhật' },
+    { id: 'bokeh', name: 'Bokeh lấp lánh' },
+    { id: 'sakura', name: 'Hoa anh đào' },
+    { id: 'sunset', name: 'Hoàng hôn biển' },
+    { id: 'galaxy', name: 'Ngân hà' },
+    { id: 'y2k', name: 'Caro Y2K' },
+    { id: 'curtain', name: 'Rèm nhung đỏ' },
+    { id: 'aurora', name: 'Aurora' },
+    { id: 'hearts', name: 'Tim bay' },
+    { id: 'own', name: 'Ảnh của em' },
+  ];
+  const pbRadial = (x, cx, cy, r, stops) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  const pbLinear = (x, x0, y0, x1, y1, stops) => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  function pbBlob(x, cx, cy, r, col, a) { // đốm sáng mềm (không cần làm mờ)
+    x.fillStyle = pbRadial(x, cx, cy, r, [[0, col.replace('A', a)], [1, col.replace('A', 0)]]);
+    x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  function pbStar4(x, cx, cy, s) { // ngôi sao 4 cánh ✦
+    x.beginPath();
+    x.moveTo(cx, cy - s); x.quadraticCurveTo(cx, cy, cx + s, cy); x.quadraticCurveTo(cx, cy, cx, cy + s);
+    x.quadraticCurveTo(cx, cy, cx - s, cy); x.quadraticCurveTo(cx, cy, cx, cy - s);
+    x.fill();
+  }
+  // vẽ phông vào ctx trong hệ toạ độ 960×720 (gọi sau khi đã scale)
+  const PB_PAINT = {
+    studio(x) {
+      x.fillStyle = pbRadial(x, 480, 300, 700, [[0, '#fffaf2'], [0.55, '#f3e7d6'], [1, '#d9c6ad']]);
+      x.fillRect(0, 0, 960, 720);
+      x.fillStyle = pbLinear(x, 0, 470, 0, 720, [[0, 'rgba(160,120,90,0)'], [1, 'rgba(160,120,90,.28)']]);
+      x.fillRect(0, 470, 960, 250);
+    },
+    pastel(x) {
+      x.fillStyle = pbLinear(x, 0, 0, 300, 720, [[0, '#ffd3e2'], [0.6, '#ffe2ea'], [1, '#ffe9d9']]);
+      x.fillRect(0, 0, 960, 720);
+      pbBlob(x, 480, 250, 480, 'rgba(255,255,255,A)', 0.7);
+      x.fillStyle = pbLinear(x, 0, 500, 0, 720, [[0, 'rgba(230,140,170,0)'], [1, 'rgba(230,140,170,.25)']]);
+      x.fillRect(0, 500, 960, 220);
+    },
+    cloud(x, r) {
+      x.fillStyle = pbLinear(x, 0, 0, 0, 720, [[0, '#9fcbff'], [0.55, '#ffd6ea'], [1, '#fff0e3']]);
+      x.fillRect(0, 0, 960, 720);
+      for (let c = 0; c < 8; c++) {
+        const cx = r() * 960, cy = 60 + r() * 520, n = 6 + (r() * 4 | 0), s = 0.7 + r() * 0.8;
+        for (let i = 0; i < n; i++) pbBlob(x, cx + (r() - 0.5) * 220 * s, cy + (r() - 0.5) * 50 * s, (45 + r() * 50) * s, 'rgba(255,255,255,A)', 0.95);
+      }
+    },
+    bday(x, r) {
+      x.fillStyle = pbLinear(x, 0, 0, 0, 720, [[0, '#fff3f7'], [1, '#ffe0ea']]);
+      x.fillRect(0, 0, 960, 720);
+      x.fillStyle = 'rgba(255,190,210,.25)';
+      for (let X = 0; X < 960; X += 48) x.fillRect(X, 0, 22, 720);
+      const cols = ['#f7a8c4', '#ffd27f', '#a8d8f0', '#c5b3f0', '#a8e6cf'];
+      // dây cờ "HAPPY BIRTHDAY"
+      [[40, 'HAPPY'], [150, 'BIRTHDAY']].forEach(([y0, wd], row) => {
+        const n = wd.length, w = 60, gap = 14, total = n * w + (n - 1) * gap, x0 = 480 - total / 2;
+        x.strokeStyle = 'rgba(150,100,110,.6)'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(x0 - 60, y0 - 10); x.quadraticCurveTo(480, y0 + 40, x0 + total + 60, y0 - 10); x.stroke();
+        wd.split('').forEach((ch, i) => {
+          const fx = x0 + i * (w + gap), t = (fx + w / 2 - (x0 - 60)) / (total + 120), fy = y0 - 10 + 4 * t * (1 - t) * 25;
+          x.fillStyle = cols[(i + row * 2) % cols.length];
+          x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + w, fy); x.lineTo(fx + w / 2, fy + 78); x.closePath(); x.fill();
+          x.fillStyle = '#fff'; x.font = '800 30px Montserrat, sans-serif'; x.textAlign = 'center';
+          x.fillText(ch, fx + w / 2, fy + 38);
+        });
+      });
+      // bóng bay hai bên
+      const balloon = (bx, by, s, c) => {
+        x.strokeStyle = 'rgba(120,90,100,.5)'; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(bx, by + 60 * s); x.bezierCurveTo(bx - 20, by + 140 * s, bx + 20, by + 200 * s, bx, by + 300 * s); x.stroke();
+        x.fillStyle = pbRadial(x, bx - 15 * s, by - 20 * s, 75 * s, [[0, '#fff'], [0.25, c], [1, c]]);
+        x.beginPath(); x.ellipse(bx, by, 46 * s, 58 * s, 0, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.moveTo(bx - 6, by + 58 * s); x.lineTo(bx + 6, by + 58 * s); x.lineTo(bx, by + 66 * s); x.fill();
+      };
+      [[80, 330, 1.1], [170, 260, 0.9], [120, 470, 1], [60, 560, 0.85], [880, 330, 1.1], [790, 260, 0.9], [840, 470, 1], [900, 560, 0.85]].forEach(([bx, by, s], i) => balloon(bx, by, s, cols[i % cols.length]));
+      for (let i = 0; i < 70; i++) { x.fillStyle = cols[i % 5]; x.globalAlpha = 0.7; x.fillRect(r() * 960, 230 + r() * 490, 6 + r() * 6, 4 + r() * 4); }
+      x.globalAlpha = 1;
+    },
+    bokeh(x, r) {
+      x.fillStyle = pbRadial(x, 480, 360, 650, [[0, '#4a2448'], [1, '#12070f']]);
+      x.fillRect(0, 0, 960, 720);
+      x.globalCompositeOperation = 'lighter';
+      const cs = ['rgba(255,214,140,A)', 'rgba(255,150,190,A)', 'rgba(255,255,255,A)', 'rgba(255,180,120,A)'];
+      for (let i = 0; i < 70; i++) {
+        const R = 14 + r() * 62, cx = r() * 960, cy = r() * 720, c = cs[i % cs.length];
+        x.fillStyle = pbRadial(x, cx, cy, R, [[0, c.replace('A', 0.32)], [0.82, c.replace('A', 0.22)], [1, c.replace('A', 0)]]);
+        x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
+      }
+      x.globalCompositeOperation = 'source-over';
+    },
+    sakura(x, r) {
+      x.fillStyle = pbLinear(x, 0, 0, 200, 720, [[0, '#fff1f5'], [0.6, '#ffd6e3'], [1, '#f8c3d6']]);
+      x.fillRect(0, 0, 960, 720);
+      [[0, 0], [960, 0], [0, 720], [960, 720]].forEach(([cx, cy]) => { for (let i = 0; i < 9; i++) pbBlob(x, cx + (r() - 0.5) * 360, cy + (r() - 0.5) * 300, 90 + r() * 90, 'rgba(255,170,200,A)', 0.55); });
+      // cành hoa
+      x.strokeStyle = '#6b4a45'; x.lineCap = 'round';
+      [[[-20, 90], [180, 60], [330, 130]], [[980, 120], [800, 90], [650, 170]]].forEach((p) => {
+        x.lineWidth = 9; x.beginPath(); x.moveTo(p[0][0], p[0][1]); x.quadraticCurveTo(p[1][0], p[1][1], p[2][0], p[2][1]); x.stroke();
+      });
+      const flower = (fx, fy, s) => {
+        x.fillStyle = '#ffc1d5';
+        for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; x.beginPath(); x.ellipse(fx + Math.cos(a) * 9 * s, fy + Math.sin(a) * 9 * s, 9 * s, 6.5 * s, a, 0, Math.PI * 2); x.fill(); }
+        x.fillStyle = '#e8648f'; x.beginPath(); x.arc(fx, fy, 3.5 * s, 0, Math.PI * 2); x.fill();
+      };
+      for (let i = 0; i < 26; i++) { const left = i % 2 === 0, t = r(); flower(left ? 10 + t * 320 : 950 - t * 300, (left ? 85 + t * 40 : 115 + t * 50) + (r() - 0.5) * 50, 1 + r() * 0.8); }
+      for (let i = 0; i < 70; i++) { // cánh hoa rơi
+        x.save(); x.translate(r() * 960, r() * 720); x.rotate(r() * Math.PI); x.globalAlpha = 0.55 + r() * 0.4;
+        x.fillStyle = r() < 0.5 ? '#ffb3c9' : '#ffd0de'; x.beginPath(); x.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2); x.fill(); x.restore();
+      }
+    },
+    sunset(x) {
+      x.fillStyle = pbLinear(x, 0, 0, 0, 450, [[0, '#ff8fa3'], [0.5, '#ffb38a'], [1, '#ffe2b0']]);
+      x.fillRect(0, 0, 960, 450);
+      pbBlob(x, 480, 440, 260, 'rgba(255,240,200,A)', 0.9);
+      x.fillStyle = '#fff3d6'; x.beginPath(); x.arc(480, 445, 82, Math.PI, 0); x.fill();
+      x.fillStyle = pbLinear(x, 0, 445, 0, 720, [[0, '#f29e9b'], [0.4, '#a77aa6'], [1, '#4b4a7e']]);
+      x.fillRect(0, 445, 960, 275);
+      x.fillStyle = 'rgba(255,236,200,.75)';
+      for (let i = 0; i < 16; i++) { const y = 455 + i * 15, w = 170 - i * 8; x.fillRect(480 - w / 2 + Math.sin(i * 1.7) * 14, y, w, 3); }
+    },
+    galaxy(x, r) {
+      x.fillStyle = '#0b0a24'; x.fillRect(0, 0, 960, 720);
+      x.globalCompositeOperation = 'lighter';
+      [[300, 260, 420, 'rgba(123,63,160,A)', 0.55], [650, 420, 380, 'rgba(224,90,154,A)', 0.35], [520, 200, 360, 'rgba(58,106,214,A)', 0.35], [160, 560, 300, 'rgba(90,60,200,A)', 0.3]].forEach(([cx, cy, R, c, a]) => pbBlob(x, cx, cy, R, c, a));
+      x.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 320; i++) { x.globalAlpha = 0.3 + r() * 0.7; x.fillStyle = '#fff'; x.beginPath(); x.arc(r() * 960, r() * 720, 0.4 + r() * 1.4, 0, Math.PI * 2); x.fill(); }
+      x.globalAlpha = 1;
+      for (let i = 0; i < 9; i++) { const cx = r() * 960, cy = r() * 720; pbBlob(x, cx, cy, 18, 'rgba(255,255,255,A)', 0.6); x.fillStyle = '#fff'; pbStar4(x, cx, cy, 9 + r() * 6); }
+    },
+    y2k(x, r) {
+      for (let row = 0; row < 9; row++) for (let col = 0; col < 12; col++) { x.fillStyle = (row + col) % 2 ? '#fff6fb' : '#e7d9ff'; x.fillRect(col * 80, row * 80, 80, 80); }
+      x.fillStyle = pbLinear(x, 0, 0, 960, 720, [[0, 'rgba(255,170,210,.35)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(160,210,255,.35)']]);
+      x.fillRect(0, 0, 960, 720);
+      for (let i = 0; i < 22; i++) { const cx = r() * 960, cy = r() * 720, s = 10 + r() * 22; x.fillStyle = r() < 0.5 ? '#ffffff' : '#ff9cc8'; x.shadowColor = 'rgba(255,120,190,.8)'; x.shadowBlur = 12; pbStar4(x, cx, cy, s); }
+      x.shadowBlur = 0;
+    },
+    curtain(x) {
+      for (let X = 0; X < 960; X += 48) {
+        x.fillStyle = pbLinear(x, X, 0, X + 48, 0, [[0, '#4a0612'], [0.45, '#b3172f'], [0.6, '#c92a40'], [1, '#4a0612']]);
+        x.fillRect(X, 0, 48, 720);
+      }
+      x.fillStyle = pbLinear(x, 0, 0, 0, 720, [[0, 'rgba(0,0,0,.35)'], [0.4, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.45)']]);
+      x.fillRect(0, 0, 960, 720);
+      pbBlob(x, 480, 420, 420, 'rgba(255,220,180,A)', 0.28);
+      x.fillStyle = '#7a0b1d';
+      for (let X = -40; X < 1000; X += 80) { x.beginPath(); x.arc(X + 40, 40, 44, 0, Math.PI); x.fill(); }
+      x.fillRect(0, 0, 960, 42);
+      x.fillStyle = '#e2b55c';
+      x.fillRect(0, 40, 960, 5);
+      for (let X = -40; X < 1000; X += 80) { x.beginPath(); x.arc(X + 40, 40, 44, 0.15 * Math.PI, 0.85 * Math.PI); x.lineWidth = 3; x.strokeStyle = '#e2b55c'; x.stroke(); }
+    },
+    aurora(x) {
+      x.fillStyle = '#f4ecff'; x.fillRect(0, 0, 960, 720);
+      [[180, 160, 420, 'rgba(160,240,212,A)'], [760, 120, 440, 'rgba(201,167,255,A)'], [520, 560, 480, 'rgba(255,168,207,A)'], [120, 620, 360, 'rgba(255,210,168,A)'], [880, 600, 380, 'rgba(168,216,255,A)']].forEach(([cx, cy, R, c]) => pbBlob(x, cx, cy, R, c, 0.9));
+    },
+    hearts(x, r) {
+      x.fillStyle = pbLinear(x, 0, 0, 300, 720, [[0, '#ffd6e5'], [1, '#ffadc8']]);
+      x.fillRect(0, 0, 960, 720);
+      const p = new Path2D(HEART_D);
+      for (let i = 0; i < 46; i++) {
+        const s = 0.7 + r() * 2.6;
+        x.save(); x.translate(r() * 960, r() * 720); x.rotate((r() - 0.5) * 0.9); x.scale(s, s); x.translate(-12, -12);
+        x.globalAlpha = 0.35 + r() * 0.45; x.fillStyle = r() < 0.5 ? '#ffffff' : '#ff6f9f'; x.fill(p); x.restore();
+      }
+    },
+  };
+  const pbSceneCache = {};
+  function pbSceneCanvas(id, w, h) { // phông đã vẽ (cache theo kích thước)
+    w = w || 960; h = h || 720;
+    if (id === 'own') return PB.ownBg;
+    const key = id + w;
+    if (pbSceneCache[key]) return pbSceneCache[key];
+    const c = pbCanvas(w, h), x = c.getContext('2d');
+    x.scale(w / 960, h / 720);
+    if (PB_PAINT[id]) PB_PAINT[id](x, pbSeed(id.length * 97 + 13));
+    return (pbSceneCache[key] = c);
+  }
   const pad2 = (n) => String(n).padStart(2, '0');
   const pbDay = (() => { const d = new Date(CONFIG.TARGET_DATE); return isNaN(d) ? new Date() : d; })();
   const PB_STAMP = `'${String(pbDay.getFullYear()).slice(2)} ${pad2(pbDay.getMonth() + 1)} ${pad2(pbDay.getDate())}`;
@@ -5111,6 +5311,120 @@ const CONFIG = {
   }
   const pbSeed = (n) => { let s = n >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
+  // --- AI tách người (MediaPipe, chạy ngay trên máy, chỉ tải khi chọn phông) ---
+  const PB_MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const PB_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+  const PB_SCENE_NOTE = '✨ AI tách người ngay trên máy em, ảnh không gửi đi đâu cả. Đổi phông cả sau khi đã chụp cũng được.';
+  function pbSceneNote(t) { if (PB.el.sceneNote) PB.el.sceneNote.textContent = t || PB_SCENE_NOTE; }
+  function pbSegLoad() {
+    if (PB.segP) return PB.segP;
+    PB.segState = 'loading';
+    pbSceneNote('Đang tải phông nền AI… lần đầu hơi lâu một chút ⏳');
+    PB.segP = (async () => {
+      try {
+        const mp = await import(`${PB_MP}/vision_bundle.mjs`);
+        const files = await mp.FilesetResolver.forVisionTasks(`${PB_MP}/wasm`);
+        PB.seg = await mp.ImageSegmenter.createFromOptions(files, {
+          baseOptions: { modelAssetPath: PB_MODEL, delegate: 'CPU' },
+          runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true,
+        });
+        PB.segIn = pbCanvas(320, 240);
+        PB.segState = 'ready';
+        pbSceneNote('');
+        pbEnsureMasks();
+        return true;
+      } catch (e) {
+        console.warn('Không tải được AI tách người:', e);
+        PB.segState = 'fail';
+        PB.segP = null; // cho phép thử lại lần sau
+        pbSceneNote('Máy chưa tải được phông nền AI (cần mạng ổn định và trình duyệt mới). Em thử lại sau, hoặc dùng phông thật nhé 🥺');
+        return false;
+      }
+    })();
+    return PB.segP;
+  }
+  function pbMaskFrom(res) { // độ tin cậy "là người" → kênh alpha, làm mượt viền
+    const ms = res && res.confidenceMasks;
+    if (!ms || !ms.length) return null;
+    const m = ms[ms.length - 1], a = m.getAsFloat32Array(), mw = m.width, mh = m.height;
+    const c = pbCanvas(mw, mh), x = c.getContext('2d'), im = x.createImageData(mw, mh), d = im.data;
+    for (let i = 0, j = 3; i < a.length; i++, j += 4) {
+      let v = (a[i] - 0.4) / 0.4;
+      v = v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v);
+      d[j] = v * 255;
+    }
+    x.putImageData(im, 0, 0);
+    return c;
+  }
+  function pbSegment(src, w, h) { // trả về canvas mặt nạ người (alpha) hoặc null
+    if (PB.segState !== 'ready') return null;
+    const c = PB.segIn;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    c.getContext('2d').drawImage(src, 0, 0, w, h);
+    let out = null;
+    try {
+      PB.ts = Math.max(PB.ts + 1, performance.now());
+      PB.seg.segmentForVideo(c, PB.ts, (res) => { out = pbMaskFrom(res); });
+    } catch (e) { console.warn(e); }
+    return out;
+  }
+  function pbEnsureMasks() { // tính mặt nạ cho ảnh mẫu + ảnh đã chụp còn thiếu
+    if (PB.segState !== 'ready') return;
+    PB.samples.forEach((s, i) => { if (s && !PB.sampleMasks[i]) PB.sampleMasks[i] = pbSegment(s, 512, 384); });
+    PB.shots.forEach((s, i) => { if (s && !PB.masks[i]) PB.masks[i] = pbSegment(s, 512, 384); });
+    if (!PB.live) pbDrawView();
+    pbRenderTray();
+    pbSchedulePrev();
+  }
+  const pbBlurA = pbCanvas(40, 30), pbBlurB = pbCanvas(160, 120), pbTmp = pbCanvas(16, 16);
+  // vẽ 1 khung: phông đã chọn + người (theo mặt nạ). Không có mặt nạ → giữ ảnh gốc
+  function pbScene(x, raw, mask, w, h) {
+    const sc = PB.set.scene;
+    if (sc === 'none' || !mask || (sc === 'own' && !PB.ownBg)) { x.drawImage(raw, 0, 0, w, h); return; }
+    x.save();
+    x.imageSmoothingEnabled = true;
+    x.imageSmoothingQuality = 'high';
+    if (sc === 'blur') { // xoá phông: thu nhỏ rồi phóng to ảnh gốc cho mờ mịn
+      pbBlurA.getContext('2d').drawImage(raw, 0, 0, 40, 30);
+      const b = pbBlurB.getContext('2d');
+      b.imageSmoothingQuality = 'high';
+      b.drawImage(pbBlurA, 0, 0, 160, 120);
+      x.drawImage(pbBlurB, 0, 0, w, h);
+    } else {
+      x.drawImage(pbSceneCanvas(sc), 0, 0, w, h);
+    }
+    if (pbTmp.width !== w || pbTmp.height !== h) { pbTmp.width = w; pbTmp.height = h; }
+    const t = pbTmp.getContext('2d');
+    t.globalCompositeOperation = 'copy';
+    t.drawImage(raw, 0, 0, w, h);
+    t.globalCompositeOperation = 'destination-in';
+    t.imageSmoothingEnabled = true;
+    t.imageSmoothingQuality = 'high';
+    t.drawImage(mask, 0, 0, w, h);
+    t.globalCompositeOperation = 'source-over';
+    x.drawImage(pbTmp, 0, 0);
+    x.restore();
+  }
+  function pbSceneThumbs() { // ảnh nhỏ trên các nút phông
+    const s0 = PB.samples[0];
+    PB_SCENES.forEach((s) => {
+      let url = '';
+      if (s.id === 'none' || s.id === 'blur') {
+        if (!s0) return;
+        const c = pbCanvas(132, 99), x = c.getContext('2d');
+        if (s.id === 'none') x.drawImage(s0, 0, 0, 132, 99);
+        else { x.drawImage(s0, 0, 0, 24, 18); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, 24, 18, 0, 0, 132, 99); }
+        try { url = c.toDataURL('image/jpeg', 0.8); } catch (_) { return; }
+      } else if (s.id === 'own') {
+        if (!PB.ownBg) return;
+        const c = pbCanvas(132, 99);
+        c.getContext('2d').drawImage(PB.ownBg, 0, 0, 132, 99);
+        url = c.toDataURL('image/jpeg', 0.8);
+      } else url = pbSceneCanvas(s.id, 132, 99).toDataURL('image/jpeg', 0.85);
+      $$(`.pb-chip[data-k="scene"][data-v="${s.id}"] .th`).forEach((t) => { t.style.backgroundImage = `url(${url})`; });
+    });
+  }
+
   // --- âm thanh ---
   const pbSnd = {
     beep(n) { // đếm ngược: 3 giây cuối cao và gấp hơn
@@ -5157,7 +5471,7 @@ const CONFIG = {
   const pbPick = (list, id) => list.find((o) => o.id === id) || list[0];
   function pbLoadSet() {
     const d = {
-      filter: PBC.FILTER, frame: PBC.FRAME, bg: PBC.BACKGROUND, font: PBC.FONT, tone: PBC.TONE,
+      filter: PBC.FILTER, scene: PBC.SCENE, frame: PBC.FRAME, bg: PBC.BACKGROUND, font: PBC.FONT, tone: PBC.TONE,
       cap: fill(PBC.CAPTION), sub: fill(PBC.SUBCAPTION), date: PBC.DATE_STAMP !== false, timer: +PBC.COUNTDOWN || 10, mode: PBC.MODE,
     };
     let s = {};
@@ -5167,6 +5481,7 @@ const CONFIG = {
     } catch (_) {}
     const o = Object.assign(d, s);
     o.filter = pbPick(PB_FILTERS, o.filter).id;
+    o.scene = o.scene === 'own' ? 'none' : pbPick(PB_SCENES, o.scene).id; // ảnh riêng không lưu lại
     o.frame = pbPick(PB_FRAMES, o.frame).id;
     o.bg = pbPick(PB_BGS, o.bg).id;
     o.font = pbPick(PB_FONTS, o.font).id;
@@ -5194,7 +5509,8 @@ const CONFIG = {
   const PB = {
     built: false, set: null, stream: null, live: false, raf: 0, last: 0, avg: 0, pw: 480,
     busy: false, waiting: false, waitRes: null, waitK: 0, counting: false, skip: false, barAnim: null,
-    seq: 0, shots: [], src: 'cam', pickSlot: null, sample: null, samples: [], blob: null, url: '', resOpen: false,
+    seq: 0, shots: [], masks: [], sampleMasks: [], ownBg: null, seg: null, segP: null, segState: 'idle', segIn: null, ts: 0,
+    vraw: null, lastMask: null, slow: false, frameN: 0, src: 'cam', pickSlot: null, sample: null, samples: [], blob: null, url: '', resOpen: false,
     prevT: 0, prevSeq: 0, el: {}, vx: null, canRead: true,
   };
   const pbF = () => pbPick(PB_FILTERS, PB.set.filter);
@@ -5202,7 +5518,7 @@ const CONFIG = {
     if (PB.built) return;
     PB.built = true;
     const ids = ['Wrap', 'Stage', 'Booth', 'Lamp', 'Video', 'View', 'Shot', 'Fname', 'Stamp', 'Pose', 'Count', 'Bar', 'White', 'Off', 'Cam', 'OffMsg', 'Tray',
-      'Go', 'GoTx', 'Stop', 'Redo', 'Alt', 'File', 'Msg', 'Panel', 'Prev', 'Filters', 'Frames', 'Bgs', 'Fonts', 'Tones', 'Timers', 'Modes', 'Cap', 'Sub', 'Date',
+      'Go', 'GoTx', 'Stop', 'Redo', 'Now', 'Alt', 'Scenes', 'SceneNote', 'SceneFile', 'File', 'Msg', 'Panel', 'Prev', 'Filters', 'Frames', 'Bgs', 'Fonts', 'Tones', 'Timers', 'Modes', 'Cap', 'Sub', 'Date',
       'Res', 'X', 'Paper', 'Img', 'Edit', 'Save', 'Share', 'Again', 'Tip', 'Screen'];
     ids.forEach((k) => { PB.el[k[0].toLowerCase() + k.slice(1)] = $('#pb' + k); });
     const E = PB.el;
@@ -5214,7 +5530,11 @@ const CONFIG = {
     document.head.appendChild(lk);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => pbSchedulePrev());
     PB.vx = E.view.getContext('2d', { willReadFrequently: true });
-    E.tray.innerHTML = Array.from({ length: PB_N }, (_, i) => `<div class="pb-cell" data-slot="${i}" role="button" tabindex="0" aria-label="Kiểu ${i + 1}">${i + 1}</div>`).join('');
+    PB.vraw = pbCanvas(16, 16);
+    E.tray.innerHTML = Array.from({ length: PB_N }, (_, i) => (i === PB_PER ? '<span class="pb-tdiv" aria-hidden="true"></span>' : '') + `<div class="pb-cell" data-slot="${i}" role="button" tabindex="0" aria-label="Kiểu ${i + 1}">${i + 1}</div>`).join('');
+    E.scenes.innerHTML = PB_SCENES.map((s) => `<button class="pb-chip" type="button" data-k="scene" data-v="${s.id}"><span class="th${s.id === 'own' ? ' own' : ''}"></span>${s.name}</button>`).join('');
+    pbSceneNote('');
+    pbSceneThumbs();
     E.filters.innerHTML = PB_FILTERS.map((f) => `<button class="pb-chip" type="button" data-k="filter" data-v="${f.id}"><span class="th" style="background-color:${f.sw}"></span>${f.name}</button>`).join('');
     E.frames.innerHTML = PB_FRAMES.map((f) => `<button class="pb-opt" type="button" data-k="frame" data-v="${f.id}">${f.name}</button>`).join('');
     E.bgs.innerHTML = PB_BGS.map((b) => `<button class="pb-sw" type="button" data-k="bg" data-v="${b.id}"><i style="background:${pbBgCss(b)}">${b.t === 'hearts' ? '♥' : ''}</i>${b.name}</button>`).join('');
@@ -5233,7 +5553,8 @@ const CONFIG = {
         const c = pbCanvas(480, 360);
         pbCover(c.getContext('2d'), im, im.naturalWidth, im.naturalHeight, 480, 360, false, 0.35);
         PB.samples[i] = c;
-        if (i === 0) { PB.sample = im; if (!PB.live) pbDrawView(); if (!PB.shots.length) pbThumbs(im, im.naturalWidth, im.naturalHeight); }
+        if (PB.segState === 'ready') PB.sampleMasks[i] = pbSegment(c, 512, 384);
+        if (i === 0) { PB.sample = im; if (!PB.live) pbDrawView(); if (!PB.shots.length) pbThumbs(im, im.naturalWidth, im.naturalHeight); pbSceneThumbs(); }
         pbSchedulePrev();
       };
       im.src = p.src;
@@ -5250,12 +5571,19 @@ const CONFIG = {
       const b = e.target.closest('[data-k][data-v]');
       if (!b) return;
       const k = b.dataset.k, v = k === 'timer' ? +b.dataset.v : b.dataset.v;
+      if (k === 'scene' && v === 'own' && (!PB.ownBg || PB.set.scene === 'own')) { E.sceneFile.click(); return; }
       if (PB.set[k] === v) return;
       PB.set[k] = v;
       pbMark();
       pbSaveSet();
       if (k === 'filter') {
         b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+        if (!PB.live) pbDrawView();
+        pbRenderTray();
+      }
+      if (k === 'scene') {
+        b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+        if (v !== 'none') pbSegLoad();
         if (!PB.live) pbDrawView();
         pbRenderTray();
       }
@@ -5276,9 +5604,27 @@ const CONFIG = {
       else pbShoot();
     });
     E.stop.addEventListener('click', () => pbCancel('Đã dừng. Em chỉnh lại tuỳ thích rồi bấm “Chụp tiếp” nhé 😚'));
-    E.redo.addEventListener('click', () => { if (PB.busy) return; PB.shots = []; PB.blob = null; pbRenderTray(); pbSchedulePrev(); pbShoot(); });
+    E.redo.addEventListener('click', () => { if (PB.busy) return; PB.shots = []; PB.masks = []; PB.blob = null; pbRenderTray(); pbSchedulePrev(); pbShoot(); });
     E.alt.addEventListener('click', () => { if (PB.busy) return; PB.pickSlot = null; E.file.multiple = true; E.file.click(); });
     E.file.addEventListener('change', pbFiles);
+    E.now.addEventListener('click', () => pbShowResult());
+    // phông riêng: ảnh em chọn từ máy
+    E.sceneFile.addEventListener('change', async () => {
+      const f = (E.sceneFile.files || [])[0];
+      E.sceneFile.value = '';
+      if (!f) return;
+      const c = await pbLoadFile(f);
+      if (!c) return pbSceneNote('Ảnh này máy không đọc được, em chọn ảnh khác nhé 🥺');
+      PB.ownBg = c;
+      PB.set.scene = 'own';
+      PB.blob = null;
+      pbMark();
+      pbSceneThumbs();
+      pbSegLoad();
+      if (!PB.live) pbDrawView();
+      pbRenderTray();
+      pbSchedulePrev();
+    });
     // chạm màn hình khi đang đếm → chụp luôn
     E.screen.addEventListener('click', () => { if (PB.counting) PB.skip = true; });
     // chạm vào một ô → chụp lại riêng kiểu đó
@@ -5298,6 +5644,7 @@ const CONFIG = {
       pbCancel();
       pbCloseRes();
       PB.shots = [];
+      PB.masks = [];
       PB.blob = null;
       pbRenderTray();
       pbSchedulePrev();
@@ -5333,6 +5680,7 @@ const CONFIG = {
     E.go.querySelector('.dot').hidden = !PB.waiting && n >= PB_N;
     E.stop.hidden = !busy;
     E.redo.hidden = busy || n === 0;
+    E.now.hidden = busy || n < PB_PER || n >= PB_N;
     E.alt.hidden = busy;
   }
   function pbPose(t) { PB.el.pose.textContent = t || ''; PB.el.pose.classList.toggle('on', !!t); }
@@ -5350,7 +5698,18 @@ const CONFIG = {
   function pbDrawView() {
     const c = PB.el.view, w = PB.pw, h = Math.round(w * 0.75), x = PB.vx, v = PB.el.video;
     if (c.width !== w) { c.width = w; c.height = h; }
-    if (PB.live && v.videoWidth) pbCover(x, v, v.videoWidth, v.videoHeight, w, h, true, 0.42);
+    const useSeg = PB.set.scene !== 'none' && PB.segState === 'ready';
+    if (PB.live && v.videoWidth) {
+      const r = PB.vraw;
+      if (r.width !== w || r.height !== h) { r.width = w; r.height = h; }
+      pbCover(r.getContext('2d'), v, v.videoWidth, v.videoHeight, w, h, true, 0.42);
+      let mask = null;
+      if (useSeg) { // máy chậm → tách người cách 1 khung, dùng lại mặt nạ cũ
+        if (PB.slow && (PB.frameN++ & 1) && PB.lastMask) mask = PB.lastMask;
+        else mask = PB.lastMask = pbSegment(r, 320, 240);
+      }
+      pbScene(x, r, mask, w, h);
+    } else if (PB.samples[0]) pbScene(x, PB.samples[0], PB.sampleMasks[0], w, h);
     else if (PB.sample) pbCover(x, PB.sample, PB.sample.naturalWidth, PB.sample.naturalHeight, w, h, false, 0.35);
     else { x.fillStyle = '#1a1016'; x.fillRect(0, 0, w, h); return; }
     PB.canRead = pbProcess(x, w, h, pbF(), 1);
@@ -5363,6 +5722,7 @@ const CONFIG = {
     pbDrawView();
     PB.avg = PB.avg * 0.9 + (performance.now() - t0) * 0.1;
     if (PB.avg > 24 && PB.pw > 320) { PB.pw = 320; PB.avg = 0; } // máy yếu → giảm độ phân giải khung ngắm
+    else if (PB.avg > 34 && PB.pw <= 320) PB.slow = true;
   }
   function pbThumbs(src, sw, sh) { // ảnh nhỏ trên từng nút filter
     const c = pbCanvas(132, 99), x = c.getContext('2d', { willReadFrequently: true });
@@ -5373,9 +5733,9 @@ const CONFIG = {
       $$(`.pb-chip[data-v="${f.id}"] .th`).forEach((t) => { t.style.backgroundImage = `url(${url})`; });
     });
   }
-  function pbThumb(raw, k) {
+  function pbThumb(k) {
     const c = pbCanvas(240, 180), x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(raw, 0, 0, 240, 180);
+    pbScene(x, PB.shots[k], PB.masks[k], 240, 180);
     pbProcess(x, 240, 180, pbF(), k);
     return c.toDataURL('image/jpeg', 0.85);
   }
@@ -5385,7 +5745,7 @@ const CONFIG = {
       cell.classList.toggle('now', now === k);
       cell.classList.toggle('has', !!s);
       cell.setAttribute('aria-label', s ? `Kiểu ${k + 1}, chạm để chụp lại` : `Kiểu ${k + 1}`);
-      cell.innerHTML = s ? `<img src="${pbThumb(s, k)}" alt="">` : String(k + 1);
+      cell.innerHTML = s ? `<img src="${pbThumb(k)}" alt="">` : String(k + 1);
     });
     pbUI();
   }
@@ -5445,7 +5805,7 @@ const CONFIG = {
     let slots;
     if (only != null) slots = [only];
     else {
-      if (PB.shots.length >= PB_N) PB.shots = [];
+      if (PB.shots.length >= PB_N) { PB.shots = []; PB.masks = []; }
       slots = [];
       for (let k = PB.shots.length; k < PB_N; k++) slots.push(k);
     }
@@ -5523,6 +5883,7 @@ const CONFIG = {
     const v = PB.el.video, raw = pbCanvas(960, 720);
     pbCover(raw.getContext('2d'), v, v.videoWidth, v.videoHeight, 960, 720, true, 0.42);
     PB.shots[k] = raw;
+    PB.masks[k] = pbSegment(raw, 512, 384);
     PB.src = 'cam';
     if (k === 0) pbThumbs(raw, 960, 720);
     pbSnd.shutter();
@@ -5533,7 +5894,7 @@ const CONFIG = {
     void lamp.offsetWidth;
     lamp.classList.add('fire');
     // tấm ảnh vừa chụp bay xuống ô của nó trên dải phim
-    const cell = $$('.pb-cell', PB.el.tray)[k], url = pbThumb(raw, k);
+    const cell = $$('.pb-cell', PB.el.tray)[k], url = pbThumb(k);
     const put = () => { cell.innerHTML = `<img src="${url}" alt="">`; cell.classList.remove('now'); cell.classList.add('has'); };
     if (REDUCED) return put();
     const a = PB.el.screen.getBoundingClientRect(), b = cell.getBoundingClientRect();
@@ -5574,21 +5935,21 @@ const CONFIG = {
     PB.src = 'file';
     if (slot != null) { // đổi riêng 1 ô
       const c = await pbLoadFile(files[0]);
-      if (c) { PB.shots[slot] = c; pbMsg(`Đã đổi ảnh kiểu ${slot + 1} ✨`); }
+      if (c) { PB.shots[slot] = c; PB.masks[slot] = pbSegment(c, 512, 384); pbMsg(`Đã đổi ảnh kiểu ${slot + 1} ✨`); }
     } else {
-      if (PB.shots.length >= PB_N) PB.shots = [];
+      if (PB.shots.length >= PB_N) { PB.shots = []; PB.masks = []; }
       for (const f of files) {
         if (PB.shots.length >= PB_N) break;
         const c = await pbLoadFile(f);
-        if (c) PB.shots.push(c);
+        if (c) { PB.masks[PB.shots.length] = pbSegment(c, 512, 384); PB.shots.push(c); }
       }
     }
     pbRenderTray();
     pbSchedulePrev();
     if (!PB.shots.length) return pbMsg('Ảnh này máy không đọc được, em chọn ảnh khác nhé 🥺');
     if (slot != null) return;
-    if (PB.shots.length >= PB_N) pbMsg('Đủ 4 ảnh rồi 💗 Chỉnh filter, khung, nền tuỳ thích rồi bấm “In ảnh” nhé. Chạm vào ô nhỏ để đổi ảnh.');
-    else pbMsg(`Đã có ${PB.shots.length}/${PB_N} ảnh, em chọn thêm ${PB_N - PB.shots.length} ảnh nữa nhé 💗`);
+    if (PB.shots.length >= PB_N) pbMsg(`Đủ ${PB_N} ảnh rồi 💗 Chỉnh filter, phông, khung, nền tuỳ thích rồi bấm “In ảnh” nhé. Chạm vào ô nhỏ để đổi ảnh.`);
+    else pbMsg(`Đã có ${PB.shots.length}/${PB_N} ảnh, em chọn thêm ${PB_N - PB.shots.length} ảnh nữa${PB.shots.length >= PB_PER ? ', hoặc bấm “In luôn” (dải 2 lặp lại dải 1)' : ''} nhé 💗`);
   }
 
   // --- vẽ bản in: 1 tờ, 2 dải ảnh giống nhau ---
@@ -5687,14 +6048,14 @@ const CONFIG = {
     const cap = set.cap.trim(), sub = set.sub.trim();
     await pbLoadFont(font, cap || 'Aa');
     const SW = 600, FW = 520, FH = 390, FOOT = 230, M = 34, FX = 40, TOP = fr.top, GAP = fr.gap;
-    const SH = TOP + PB_N * FH + (PB_N - 1) * GAP + FOOT, W = SW * 2 + M * 3, H = SH + M * 2;
+    const SH = TOP + PB_PER * FH + (PB_PER - 1) * GAP + FOOT, W = SW * 2 + M * 3, H = SH + M * 2;
     const tone = pbTone(frame, bg), amber = '#e8a33d';
-    // 4 khung ảnh qua filter, ở đúng độ phân giải cần vẽ
+    // 8 khung ảnh (phông + filter) ở đúng độ phân giải cần vẽ; thiếu dải 2 thì lặp lại dải 1
     const frames = Array.from({ length: PB_N }, (_, k) => {
-      const src = srcs[k];
+      const src = srcs[k] || srcs[k % PB_PER];
       const c = pbCanvas(Math.max(1, Math.round(FW * S)), Math.max(1, Math.round(FH * S))), x = c.getContext('2d', { willReadFrequently: true });
       if (!src) { x.fillStyle = 'rgba(60,40,50,.55)'; x.fillRect(0, 0, c.width, c.height); return c; }
-      x.drawImage(src, 0, 0, c.width, c.height);
+      pbScene(x, src.img, src.mask, c.width, c.height);
       pbProcess(x, c.width, c.height, f, k);
       if (set.date) { // ngày màu cam như máy phim
         x.font = `bold ${27 * S}px "Courier New", monospace`;
@@ -5725,7 +6086,7 @@ const CONFIG = {
     x.textAlign = 'center';
     x.fillStyle = cut;
     x.fillText('✂', W / 2, 24);
-    const rot = [-1.4, 1, -0.7, 1.2];
+    const rot = [-1.4, 1, -0.7, 1.2, 1.1, -0.9, 1.3, -1.2];
     for (let si = 0; si < 2; si++) {
       x.save();
       x.translate(M + si * (SW + M), M);
@@ -5749,12 +6110,12 @@ const CONFIG = {
         x.textAlign = 'right';
         x.fillText(`◂ ${PB_STAMP.replace(/'/, '')}`, SW - FX, 38);
       }
-      for (let k = 0; k < PB_N; k++) {
-        const fy = TOP + k * (FH + GAP), img = frames[k];
+      for (let k = 0; k < PB_PER; k++) {
+        const i = si * PB_PER + k, fy = TOP + k * (FH + GAP), img = frames[i];
         x.save();
         if (frame === 'polaroid') { // ảnh lấy liền viền trắng, hơi nghiêng
           x.translate(FX + FW / 2, fy + FH / 2);
-          x.rotate((rot[k] * Math.PI) / 180);
+          x.rotate((rot[i] * Math.PI) / 180);
           x.translate(-(FX + FW / 2), -(fy + FH / 2));
           x.shadowColor = 'rgba(30,15,10,.3)';
           x.shadowBlur = 14;
@@ -5786,13 +6147,13 @@ const CONFIG = {
           x.drawImage(img, FX, fy, FW, FH);
         }
         x.restore();
-        if (frame === 'film' && k < PB_N - 1) {
+        if (frame === 'film' && k < PB_PER - 1) {
           x.fillStyle = amber;
           x.font = '600 13px "Courier New", monospace';
           x.textAlign = 'left';
-          x.fillText(`▸ ${k + 1}`, FX, fy + FH + 21);
+          x.fillText(`▸ ${i + 1}`, FX, fy + FH + 21);
           x.textAlign = 'right';
-          x.fillText(`${k + 1}A`, SW - FX, fy + FH + 21);
+          x.fillText(`${i + 1}A`, SW - FX, fy + FH + 21);
         }
       }
       // chữ cuối dải
@@ -5828,7 +6189,11 @@ const CONFIG = {
   }
   async function pbPreview() {
     const my = ++PB.prevSeq;
-    const srcs = Array.from({ length: PB_N }, (_, k) => PB.shots[k] || (PB.samples.length ? PB.samples[k % PB.samples.length] || PB.samples.find(Boolean) : null));
+    const n = PB.samples.length, srcs = Array.from({ length: PB_N }, (_, k) => {
+      if (PB.shots[k]) return { img: PB.shots[k], mask: PB.masks[k] };
+      const j = n ? k % n : -1;
+      return j >= 0 && PB.samples[j] ? { img: PB.samples[j], mask: PB.sampleMasks[j] } : null;
+    });
     const c = await pbCompose(0.3, srcs);
     if (my !== PB.prevSeq) return;
     const p = PB.el.prev;
@@ -5837,7 +6202,7 @@ const CONFIG = {
     p.getContext('2d').drawImage(c, 0, 0);
   }
   async function pbRenderPrint() {
-    const c = await pbCompose(1.5, PB.shots);
+    const c = await pbCompose(1.5, PB.shots.map((img, k) => ({ img, mask: PB.masks[k] })));
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
     if (!blob) return false;
     if (PB.url) URL.revokeObjectURL(PB.url);
@@ -5848,7 +6213,7 @@ const CONFIG = {
     return true;
   }
   async function pbShowResult() {
-    if (PB.shots.length < PB_N || PB.busy) return;
+    if (PB.shots.length < PB_PER || PB.busy) return;
     const E = PB.el, g = gen, fresh = !PB.blob;
     if (fresh) {
       pbMsg('Đang rửa ảnh… 🎞️');
@@ -5928,7 +6293,8 @@ const CONFIG = {
       if (!PB.live) pbDrawView();
       pbRenderTray();
       pbSchedulePrev();
-      pbMsg(PB.shots.length === PB_N ? 'Bấm “In ảnh” để xem lại, hoặc chụp bộ mới nha 😚' : 'Chọn filter, khung, nền, chữ ở bảng tuỳ chỉnh rồi bấm chụp nhé 💗');
+      if (PB.set.scene !== 'none') pbSegLoad();
+      pbMsg(PB.shots.length === PB_N ? 'Bấm “In ảnh” để xem lại, hoặc chụp bộ mới nha 😚' : `Chọn filter, phông, khung, nền, chữ ở bảng tuỳ chỉnh rồi bấm chụp ${PB_N} kiểu nhé 💗`);
     },
     leave() {
       pbCancel();
