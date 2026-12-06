@@ -1062,25 +1062,25 @@ img{user-select:none;-webkit-user-drag:none}
 }
 .vp-title{font-family:var(--script);font-weight:400;font-size:clamp(36px, 8vw, 58px);line-height:1.15;color:var(--cream);text-shadow:var(--glow);margin-top:6px}
 .vp-cards{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px, 2.6vw, 22px);
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:var(--gap, 14px);
   margin-top:clamp(20px, 3.4vh, 32px);perspective:1100px;
 }
 .vp-card{
-  position:relative;width:clamp(98px, 26vw, 156px);aspect-ratio:3 / 4;border-radius:16px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 10px;color:#fff;
+  position:relative;z-index:var(--z, 1);flex:none;width:var(--cw, 140px);aspect-ratio:3 / 4;border-radius:calc(var(--cw, 140px) * .1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--cw, 140px) * .06);padding:calc(var(--cw, 140px) * .09) 6px;color:#fff;
   border:2px solid rgba(255,255,255,.55);
   background:radial-gradient(rgba(255,255,255,.2) 1.4px, transparent 2px) 0 0 / 16px 16px,
              radial-gradient(circle at 50% 35%, #ffb3cb, #d9628c 70%, #a8456d);
   box-shadow:0 16px 34px rgba(0,0,0,.45);
-  transform:rotate(var(--rz, 0deg));
+  transform:translateY(var(--ty, 0px)) rotate(var(--rz, 0deg));
   transition:transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out, opacity .35s ease, filter .35s ease;
   animation:vpIn .75s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * 85ms + 120ms);
 }
 @keyframes vpIn{from{opacity:0;transform:translateY(80px) rotateX(-55deg) scale(.75)}}
-.vp-card .ic{font-size:clamp(38px, 11vw, 58px);line-height:1;filter:drop-shadow(0 6px 10px rgba(90,20,50,.35))}
-.vp-card .nm{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(14px, 3.7vw, 18px);line-height:1.2;text-shadow:0 1px 3px rgba(90,20,50,.4)}
+.vp-card .ic{font-size:calc(var(--cw, 140px) * .36);line-height:1;filter:drop-shadow(0 6px 10px rgba(90,20,50,.35))}
+.vp-card .nm{font-family:var(--serif);font-style:italic;font-weight:700;font-size:max(10.5px, calc(var(--cw, 140px) * .118));line-height:1.15;padding:0 2px;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(90,20,50,.4)}
 .vp-card.on{
-  transform:translateY(-14px) scale(1.08);border-color:#ffe2a6;
+  z-index:20;transform:translateY(calc(var(--ty, 0px) - 14px)) scale(1.08);border-color:#ffe2a6;
   box-shadow:0 0 0 3px rgba(255,226,166,.65), 0 0 36px rgba(255,195,120,.65), 0 20px 36px rgba(0,0,0,.45);
 }
 .vp-card.used{filter:grayscale(.85) brightness(.5)}
@@ -1089,8 +1089,8 @@ img{user-select:none;-webkit-user-drag:none}
   padding:.3em .8em;border:2px solid #fff;border-radius:8px;
   font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;
 }
-.vp-card.out{filter:brightness(.4) saturate(.5);opacity:.75;transform:rotate(var(--rz, 0deg)) scale(.9)}
-.vp-card.pick{animation:vpPick 1s cubic-bezier(.3,1.25,.5,1) forwards;border-color:#ffe2a6;
+.vp-card.out{filter:brightness(.4) saturate(.5);opacity:.75;transform:translateY(var(--ty, 0px)) rotate(var(--rz, 0deg)) scale(.9)}
+.vp-card.pick{z-index:21;animation:vpPick 1s cubic-bezier(.3,1.25,.5,1) forwards;border-color:#ffe2a6;
   box-shadow:0 0 0 3px rgba(255,226,166,.7), 0 0 50px rgba(255,195,120,.75), 0 24px 40px rgba(0,0,0,.45)}
 @keyframes vpPick{
   0%{transform:translateY(-14px) scale(1.08) rotateY(0deg)}
@@ -3690,6 +3690,19 @@ const CONFIG = {
         return c;
       });
       this.cards.replaceChildren(...els);
+      // luôn 1 hàng ngang: đủ chỗ thì xếp cách đều, chật thì xếp chồng mép kiểu rẻ quạt
+      const W = Math.min(window.innerWidth - 28, 760), gap = 14;
+      let cw = Math.min(156, (W - gap * (n - 1)) / n), ov = 0;
+      if (cw < 96 && n > 1) { cw = Math.min(118, W / (n - (n - 1) * 0.14)); ov = cw * 0.14; }
+      this.cards.style.setProperty('--cw', cw.toFixed(1) + 'px');
+      this.cards.style.setProperty('--gap', (ov ? 0 : gap) + 'px');
+      els.forEach((c, i) => {
+        const d = i - (n - 1) / 2;
+        c.style.marginLeft = ov && i ? -ov.toFixed(1) + 'px' : '';
+        c.style.setProperty('--rz', (d * (ov ? 4.5 : 3.5)).toFixed(1) + 'deg');
+        c.style.setProperty('--ty', (ov ? Math.abs(d) * Math.abs(d) * 3.5 : 0).toFixed(1) + 'px');
+        c.style.setProperty('--z', String(10 - Math.round(Math.abs(d))));
+      });
       this.el.classList.remove('closing');
       this.el.classList.add('open');
       // luồng sáng: chạy vài vòng qua các thẻ còn lại, chậm dần rồi dừng đúng thẻ đã chọn
