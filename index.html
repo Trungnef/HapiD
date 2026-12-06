@@ -977,6 +977,9 @@ img{user-select:none;-webkit-user-drag:none}
 .prize.open{visibility:visible}
 .prize.open::before{opacity:1}
 .prize.closing::before{opacity:0}
+/* ghi rõ trạng thái hiện của khung thẻ (tránh lỗi trình duyệt giữ nguyên "ẩn" từ lần mở trước) */
+.prize .pz-wrap,.vp .vp-inner,.qs .qs-panel,.lb .lb-fig{visibility:hidden}
+.prize.open .pz-wrap,.vp.open .vp-inner,.qs.open .qs-panel,.lb.open .lb-fig{visibility:visible}
 .pz-wrap{position:relative;width:min(340px, 88vw);height:min(470px, 82vh);perspective:1200px}
 .pz-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.25,.5,1)}
 .pz-card.turned{transform:rotateY(180deg)}
@@ -1046,7 +1049,7 @@ img{user-select:none;-webkit-user-drag:none}
 .pz-card.is-voucher .pz-hint{font-weight:700;font-size:clamp(22px, 6vw, 28px)}
 
 /* chọn voucher: các thẻ bay ra, luồng sáng chạy qua từng thẻ rồi dừng ở 1 thẻ */
-.vp{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;padding:20px;visibility:hidden}
+.vp{position:fixed;inset:0;z-index:37;display:flex;align-items:center;justify-content:center;padding:20px;visibility:hidden}
 .vp::before{content:"";position:absolute;inset:0;background:rgba(16,8,14,.84);opacity:0;transition:opacity .45s ease}
 .vp.open{visibility:visible}
 .vp.open::before{opacity:1}
@@ -1695,29 +1698,38 @@ const CONFIG = {
   //   vouchers = các voucher trong ô: { icon, name, text, chance }. Vào ô này sẽ quay tiếp để chọn 1 voucher
   //   theo chance (tỉ lệ trong ô). Ô có thể trúng nhiều lần, nhưng mỗi voucher chỉ trúng 1 lần.
   WHEEL_PRIZES: [
-    { icon: "🎟️", label: "Voucher\n1 tháng", title: "Voucher 1 tháng", chance: 17, vouchers: [
-      { icon: "🧋", name: "Trà sữa 1 tháng", text: "Trà sữa không giới hạn trong 1 tháng, em thích loại nào anh mua loại đó", chance: 60 },
-      { icon: "🍰", name: "Bánh ngọt 1 tháng", text: "Bánh ngọt thả ga trong 1 tháng, thèm là có liền", chance: 40 },
+    // ô rẻ, dễ trúng → ô đắt, khó trúng. Tổng tỉ lệ = 100 (55% có quà, 45% may mắn lần sau)
+    { icon: "🎟️", label: "Voucher\n1 tháng", title: "Voucher 1 tháng", chance: 14, vouchers: [
+      { icon: "🧋", name: "Trà sữa Ah Ma 1 tháng", text: "Trà sữa Ah Ma không giới hạn trong 1 tháng, em thích vị nào anh mua vị đó", chance: 40 },
+      { icon: "🍰", name: "Cloud Cakes 1 tháng", text: "Bánh ngọt Cloud Cakes thả ga trong 1 tháng, thèm là có liền", chance: 35 },
+      { icon: "🍵", name: "Matcha 1 tháng", text: "Matcha mát lạnh cả tháng, ngày nào cũng có ly cho em", chance: 25 },
     ] },
     { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Tiếc ghê! Nhưng đừng buồn nha, quay tiếp hoặc làm nhiệm vụ để có thêm lượt nè", chance: 15, miss: true },
-    { icon: "🛍️", label: "Shopping", title: "Shopping", chance: 12, vouchers: [
+    { icon: "🛍️", label: "Shopping", title: "Shopping", chance: 11, vouchers: [
       { icon: "👟", name: "Đôi giày em thích", text: "Voucher mua đôi giày mà em mong muốn", chance: 40 },
       { icon: "👗", name: "Bộ quần áo xinh", text: "Voucher mua bộ quần áo em đang để ý", chance: 40 },
       { icon: "👜", name: "Chiếc túi xách", text: "Voucher mua chiếc túi xách em mong muốn", chance: 20 },
     ] },
-    { icon: "👑", label: "Quà\nđộc đắc", title: "Quà độc đắc", text: "Anh sẽ thực hiện một điều mà em mong muốn", chance: 4, jackpot: true },
+    { icon: "👑", label: "Quà\nđộc đắc", title: "Quà độc đắc", text: "Anh sẽ thực hiện một điều mà em mong muốn", chance: 2, jackpot: true },
     { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Hụt mất rồi! Quay lại lần nữa xem sao nha", chance: 15, miss: true },
-    { icon: "🍲", label: "Eat", title: "Eat", chance: 15, vouchers: [
-      { icon: "🍲", name: "Lẩu Haidilao", text: "Voucher một bữa lẩu Haidilao thật no nê", chance: 35 },
-      { icon: "🥘", name: "Lẩu Manwah", text: "Voucher một bữa lẩu Manwah", chance: 35 },
-      { icon: "🌶️", name: "Lẩu Thái", text: "Voucher một bữa lẩu Thái chua cay", chance: 30 },
+    { icon: "🍲", label: "Eat", title: "Eat", chance: 13, vouchers: [
+      { icon: "🍲", name: "Lẩu Haidilao", text: "Voucher một bữa lẩu Haidilao thật no nê", chance: 22 },
+      { icon: "🥘", name: "Lẩu Manwah", text: "Voucher một bữa lẩu Manwah", chance: 22 },
+      { icon: "🌶️", name: "Lẩu Thái", text: "Voucher một bữa lẩu Thái chua cay", chance: 20 },
+      { icon: "🥩", name: "Nướng Gyu Shige", text: "Voucher một bữa nướng Gyu Shige thơm lừng", chance: 18 },
+      { icon: "🍖", name: "Sườn Mười", text: "Voucher một bữa sườn Mười đậm đà", chance: 18 },
     ] },
-    { icon: "🧳", label: "Du lịch", title: "Du lịch", chance: 7, vouchers: [
+    { icon: "🧸", label: "Popmart", title: "Popmart", chance: 10, vouchers: [
+      { icon: "🧸", name: "Popmart 1 con", text: "Voucher 1 hộp blind box Popmart em thích", chance: 50 },
+      { icon: "🎎", name: "Popmart 2 con", text: "Voucher 2 hộp blind box Popmart, em tha hồ chọn", chance: 40 },
+      { icon: "🎁", name: "Popmart 3 con", text: "Voucher 3 hộp blind box Popmart, hiếm lắm mới trúng đó", chance: 10 },
+    ] },
+    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Suýt nữa thôi! Cố lên, lượt sau chắc chắn may hơn", chance: 15, miss: true },
+    { icon: "🧳", label: "Du lịch", title: "Du lịch", chance: 5, vouchers: [
       { icon: "🛶", name: "Ninh Bình 2N1Đ", text: "Voucher du lịch 2 ngày 1 đêm ở Ninh Bình", chance: 45 },
       { icon: "🏔️", name: "Sa Pa 2N1Đ", text: "Voucher du lịch 2 ngày 1 đêm ở Sa Pa", chance: 30 },
       { icon: "🌄", name: "Cao Bằng 2N1Đ", text: "Voucher 2 ngày 1 đêm ở Cao Bằng, ngắm thác Bản Giốc", chance: 25 },
     ] },
-    { icon: "🍀", label: "May mắn\nlần sau", title: "Chúc em may mắn lần sau", text: "Suýt nữa thôi! Cố lên, lượt sau chắc chắn may hơn", chance: 15, miss: true },
   ],
   // Nhiệm vụ kiếm thêm lượt quay. reward = số lượt thưởng. Xoá dòng nào không muốn dùng.
   //   photos: mở xem hết ảnh · video: xem hết video (tự ẩn nếu chưa có video)
@@ -3591,7 +3603,12 @@ const CONFIG = {
       setTimeout(() => { if (alive(g)) Prize.showMiss(k); }, REDUCED ? 150 : 520);
       return;
     }
-    const v = pickVoucher(k);
+    const v = remainingV(k).length ? pickVoucher(k) : undefined;
+    if (v === undefined || !p.vlist[v]) { // không còn voucher nào trong ô → coi như ô may mắn lần sau
+      save(); Sfx.miss(); buzz(60);
+      setTimeout(() => { if (alive(g)) Prize.showMiss(SL.findIndex((x) => x.miss) >= 0 ? SL.findIndex((x) => x.miss) : k); }, 520);
+      return;
+    }
     st.won.push([k, v]); // lưu ngay (tải lại giữa chừng vẫn giữ quà)
     save();
     Sfx.win(p.jackpot); buzz([25, 50, 25]);
@@ -3600,8 +3617,11 @@ const CONFIG = {
     setTimeout(() => s.classList.remove('wh-party'), 2400);
     setTimeout(() => {
       if (!alive(g)) return;
-      if (p.multi) Picker.run(k, v, (rect) => Prize.showVoucher(k, v, rect));
-      else Prize.showVoucher(k, v, null);
+      if (!p.multi) { Prize.showVoucher(k, v, null); return; }
+      let shown = false;
+      const show = (rect) => { if (shown) return; shown = true; clearTimeout(guard); Picker.hide(true); Prize.showVoucher(k, v, rect || null); };
+      const guard = setTimeout(() => show(null), 12000); // tự cứu nếu có gì kẹt
+      try { Picker.run(k, v, show); } catch (err) { console.error(err); show(null); }
     }, REDUCED ? 250 : 800);
   }
   function floatText(el, text) {
@@ -3699,7 +3719,8 @@ const CONFIG = {
         Sfx.sparkle(); buzz(20);
       }, t + 120);
       this.later(() => {
-        const r = els[v].getBoundingClientRect();
+        let r = null;
+        try { r = els[v].getBoundingClientRect(); } catch (_) {}
         this.hide(true);
         done(r);
       }, t + 120 + (REDUCED ? 200 : 1050));
@@ -3729,7 +3750,8 @@ const CONFIG = {
       $('#pzEyebrow').textContent = miss ? '✦ Ôi tiếc quá ✦' : jack ? '✦ Trúng độc đắc rồi ✦' : '✦ Chúc mừng em ✦';
       const cat = $('#pzCat');
       cat.hidden = miss || !p.multi;
-      cat.textContent = p.multi ? `${p.icon || ''} Voucher ${titleOf(p)}`.trim() : '';
+      const ct = titleOf(p);
+      cat.textContent = p.multi ? `${p.icon || ''} ${/^voucher/i.test(ct) ? ct : 'Voucher ' + ct}`.trim() : '';
       $('#pzIcon').textContent = miss ? p.icon || '🍀' : vo.icon || p.icon || '🎁';
       $('#pzTitle').textContent = miss ? titleOf(p) : fill(vo.name);
       $('#pzText').textContent = fill(miss ? p.text : vo.text || '');
@@ -3742,6 +3764,7 @@ const CONFIG = {
       this.wrap.getAnimations().forEach((a) => a.cancel());
       this.el.classList.remove('closing');
       this.el.classList.add('open');
+      this.wrap.style.visibility = 'visible'; reflow(this.wrap); this.wrap.style.visibility = '';
       this.open = true;
     },
     // ô may mắn lần sau: hiện thẻ ngay, rơi xuống nảy nhẹ
@@ -4047,6 +4070,7 @@ const CONFIG = {
     if (e.key !== 'Escape') return;
     if (Prize.open) Prize.close();
     else if (Quest.open) Quest.hide();
+    else if (Picker.isOpen && !Prize.open) { Picker.hide(true); W7.busy = false; updateUI(); }
   });
   W7.hub.addEventListener('click', spin);
   W7.face.addEventListener('click', spin);
