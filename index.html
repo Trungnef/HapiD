@@ -1098,6 +1098,89 @@ img{user-select:none;-webkit-user-drag:none}
   100%{transform:translateY(-26px) scale(1.16) rotateY(360deg)}
 }
 
+/* nút "Mở khoá +10 lượt" trên màn vòng quay */
+.wh-voice{
+  position:relative;margin-top:14px;display:inline-flex;align-items:center;gap:.7em;cursor:pointer;overflow:hidden;
+  padding:.9em 1.5em;border-radius:999px;border:1px solid rgba(255,226,166,.75);color:#fff;
+  font-family:var(--sans);font-weight:600;font-size:clamp(10.5px, .2vw + 9.8px, 12px);letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(135deg, #ff8fb8, #d9628c 55%, #b44673);
+  box-shadow:0 0 0 4px rgba(255,180,210,.15), 0 10px 26px rgba(150,40,90,.5), 0 0 30px rgba(255,140,190,.45), inset 0 1px 0 rgba(255,255,255,.4);
+  animation:wvGlow 2s ease-in-out infinite;
+}
+.wh-voice[hidden]{display:none}
+.wh-voice::after{ /* vệt sáng lướt qua */
+  content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);animation:wvShine 2.8s ease-in-out infinite;
+}
+.wv-ic,.wv-mic{font-size:1.4em;letter-spacing:0}
+.wv-mic{animation:wvMic 1.2s ease-in-out infinite}
+@keyframes wvGlow{50%{box-shadow:0 0 0 7px rgba(255,180,210,.1), 0 10px 26px rgba(150,40,90,.5), 0 0 46px rgba(255,140,190,.7), inset 0 1px 0 rgba(255,255,255,.4)}}
+@keyframes wvShine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes wvMic{50%{transform:scale(1.2) rotate(-10deg)}}
+@media (hover:hover){.wh-voice:hover{filter:brightness(1.08)}}
+
+/* màn thử thách giọng nói */
+.vc{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;visibility:hidden}
+.vc::before{content:"";position:absolute;inset:0;background:rgba(10,4,9,.82);opacity:0;transition:opacity .4s ease}
+.vc.open{visibility:visible}
+.vc.open::before{opacity:1}
+.vc .vc-panel{visibility:hidden}
+.vc.open .vc-panel{visibility:visible}
+.vc-panel{
+  position:relative;width:min(480px, 100%);max-height:min(760px, 94vh);max-height:min(760px, 94dvh);overflow-y:auto;overscroll-behavior:contain;
+  padding:26px 18px 22px;text-align:center;color:var(--cream);border-radius:24px;
+  background:radial-gradient(120% 80% at 50% 0%, rgba(120,52,86,.95), rgba(40,18,34,.97) 70%);
+  border:1px solid rgba(255,190,215,.35);
+  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(255,120,175,.25), inset 0 1px 0 rgba(255,255,255,.12);
+  opacity:0;transform:perspective(900px) translateY(30px) rotateX(14deg) scale(.94);transition:opacity .45s ease, transform .6s var(--ease);
+}
+.vc.open .vc-panel{opacity:1;transform:none}
+.vc-close{background:rgba(255,255,255,.1);color:var(--cream)}
+.vc-eyebrow{font-family:var(--sans);font-weight:500;font-size:10.5px;letter-spacing:.38em;padding-left:.38em;text-transform:uppercase;color:var(--pink)}
+.vc-title{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(18px, 4.6vw, 22px);margin-top:6px;color:var(--cream-2)}
+.vc-title b{font-style:normal;color:#ffd77a}
+.vc-phrase{
+  font-family:var(--script);font-size:clamp(30px, 8.4vw, 44px);line-height:1.15;margin-top:6px;color:#ffdbe8;text-wrap:balance;
+  text-shadow:0 0 14px rgba(255,150,195,.6);transition:color .15s, text-shadow .15s, transform .15s;
+}
+.vc-phrase.hot{color:#fff;transform:scale(1.04);text-shadow:0 0 18px rgba(255,200,225,.95), 0 0 46px rgba(255,120,180,.8)}
+.vc-stage{--S:min(300px, 76vw);position:relative;width:var(--S);aspect-ratio:1;margin:8px auto 0;perspective:900px}
+.vc-viz{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vc-3d{position:absolute;inset:0;transform-style:preserve-3d}
+.vc-orb{
+  position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  transform:translate(-50%,-50%) scale(var(--lv, 1));will-change:transform;
+  background:radial-gradient(circle at 34% 28%, #fff0f5, #ff8fb6 38%, #d94f82 70%, #8f2450);
+  box-shadow:0 0 calc(30px + var(--gl, 0) * 50px) rgba(255,120,175,calc(.45 + var(--gl, 0) * .5)), inset -8px -12px 22px rgba(110,20,55,.55), inset 6px 8px 14px rgba(255,255,255,.35);
+}
+.vc-orb span{font-size:calc(var(--S) * .12);filter:drop-shadow(0 4px 6px rgba(90,15,45,.45))}
+.vc-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(66deg)}
+.vc-h{
+  position:absolute;left:0;top:0;width:calc(var(--S) * .095);height:calc(var(--S) * .095);margin:calc(var(--S) * -.0475);
+  color:rgba(255,255,255,.22);transition:color .3s ease, filter .3s ease;animation:vcOrbit 16s linear infinite;
+}
+.vc-h svg{display:block;width:100%;height:100%;fill:currentColor}
+.vc-h.on{color:#ff6fa6;filter:drop-shadow(0 0 6px #ff9cc2) drop-shadow(0 0 14px rgba(255,120,180,.8))}
+@keyframes vcOrbit{
+  from{transform:rotateZ(0deg) translateX(calc(var(--S) * .43)) rotateZ(0deg) rotateX(-66deg)}
+  to{transform:rotateZ(360deg) translateX(calc(var(--S) * .43)) rotateZ(-360deg) rotateX(-66deg)}
+}
+.vc-count{
+  position:absolute;left:0;right:0;bottom:-2%;font-family:var(--serif);font-weight:800;font-size:clamp(26px, 7vw, 34px);color:#fff;
+  text-shadow:0 0 14px rgba(255,150,195,.7);pointer-events:none;
+}
+.vc-count span{font-size:.6em;color:var(--cream-3);font-weight:600}
+.vc-count i{font-style:normal}
+.vc-meter{position:relative;height:12px;margin:14px 6px 0;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.vc-fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left center;transform:scaleX(0);border-radius:12px;
+  background:linear-gradient(90deg, #8fd3ff, #ff8fb8 55%, #ffd36e)}
+.vc-meter.hot .vc-fill{box-shadow:0 0 16px rgba(255,190,110,.9)}
+.vc-mark{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;left:60%;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+.vc-scale{display:flex;justify-content:space-between;margin:6px 6px 0;font-family:var(--sans);font-size:10px;letter-spacing:.04em;color:var(--cream-3)}
+.vc-say{min-height:2.8em;margin-top:12px;font-style:italic;font-size:clamp(17px, 4.4vw, 20px);line-height:1.35;color:var(--cream)}
+.vc-btn{margin-top:10px;color:#fff;border-color:transparent;background:linear-gradient(145deg, #f39ab8, #d9628c);box-shadow:0 10px 24px rgba(217,98,140,.45)}
+.vc-btn.listening{background:linear-gradient(145deg, #6b3a55, #4a2340);box-shadow:0 0 0 3px rgba(255,150,195,.35)}
+
 /* bảng nhiệm vụ */
 .qs{position:fixed;inset:0;z-index:39;display:flex;align-items:center;justify-content:center;padding:16px;visibility:hidden}
 .qs::before{content:"";position:absolute;inset:0;background:rgba(16,8,14,.74);opacity:0;transition:opacity .4s ease}
@@ -1510,6 +1593,7 @@ img{user-select:none;-webkit-user-drag:none}
       </div>
       <p class="wh-left" id="whLeft" aria-live="polite"></p>
       <div class="wh-won" id="whWon"></div>
+      <button class="wh-voice" id="whVoice" type="button" hidden><span class="wv-ic" aria-hidden="true">🔓</span><span class="wv-tx" id="whVoiceTx">Mở khoá +10 lượt quay</span><span class="wv-mic" aria-hidden="true">🎤</span></button>
       <button class="wh-quest" id="whQuest" type="button" hidden><span aria-hidden="true">🎯</span> Nhiệm vụ thêm lượt <span class="badge" id="whQuestBadge"></span></button>
       <button class="btn wait" id="whNext" type="button" data-go="8">✦ Lời cuối ✦</button>
     </div>
@@ -1560,6 +1644,28 @@ img{user-select:none;-webkit-user-drag:none}
     <p class="vp-eyebrow" id="vpEyebrow"></p>
     <h3 class="vp-title" id="vpTitle"></h3>
     <div class="vp-cards" id="vpCards"></div>
+  </div>
+</div>
+
+<!-- mở khoá lượt quay bằng giọng nói (màn 7) -->
+<div class="vc" id="vc" role="dialog" aria-modal="true" aria-labelledby="vcTitle">
+  <div class="vc-panel">
+    <button class="qs-close vc-close" id="vcClose" type="button" aria-label="Đóng">×</button>
+    <p class="vc-eyebrow">✦ Mở khoá lượt quay ✦</p>
+    <h3 class="vc-title" id="vcTitle">Nói thật to <b id="vcTimes">10</b> lần nhé</h3>
+    <p class="vc-phrase" id="vcPhrase"></p>
+    <div class="vc-stage">
+      <canvas class="vc-viz" id="vcViz" aria-hidden="true"></canvas>
+      <div class="vc-3d">
+        <div class="vc-orb" id="vcOrb"><span aria-hidden="true">🎤</span></div>
+        <div class="vc-ring" id="vcRing" aria-hidden="true"></div>
+      </div>
+      <p class="vc-count"><b id="vcCount">0</b><span>/<i id="vcNeed">10</i></span></p>
+    </div>
+    <div class="vc-meter" aria-hidden="true"><span class="vc-fill" id="vcFill"></span><span class="vc-mark" id="vcMark"></span></div>
+    <div class="vc-scale" aria-hidden="true"><span>🤫 Thì thầm</span><span>Phải to hơn vạch này ↑</span><span>📢 Thật to!</span></div>
+    <p class="vc-say" id="vcSay" aria-live="polite">Bấm nút rồi hét thật to vào micro nha!</p>
+    <button class="btn vc-btn" id="vcBtn" type="button">🎤 Bắt đầu</button>
   </div>
 </div>
 
@@ -1736,6 +1842,8 @@ const CONFIG = {
   //   quiz: trả lời câu hỏi (answers: các đáp án được chấp nhận, không phân biệt hoa thường / dấu)
   //   code: nhập mã bí mật anh gửi · tap: chạm trái tim đủ số lần trong thời gian · heart: tìm trái tim ẩn
   MISSIONS: [
+    // voice: hét thật to câu nói (phrase) đủ số lần (times) vào micro. loud = ngưỡng âm lượng (dBFS, càng gần 0 càng phải to)
+    { type: "voice", title: "Nói thật to “Em yêu anh Trung nhất thế giới” 10 lần", phrase: "Em yêu anh Trung nhất thế giới", times: 10, loud: -24, reward: 10 },
     { type: "photos", title: "Mở xem hết tất cả ảnh kỷ niệm", reward: 1 },
     { type: "video", title: "Xem hết video anh làm tặng em", reward: 1 },
     { type: "quiz", title: "Trả lời câu hỏi của anh", question: "Người anh yêu nhất trên đời là ai?", answers: ["em", "{HER}", "vợ", "vợ anh", "người yêu anh"], reward: 1 },
@@ -3554,7 +3662,7 @@ const CONFIG = {
     };
   }
   function spin() {
-    if (W7.busy || W7.spinning || spinsLeft() <= 0 || maxed() || !NS || current !== 7 || Prize.open || Quest.open || Picker.isOpen) return;
+    if (W7.busy || W7.spinning || spinsLeft() <= 0 || maxed() || !NS || current !== 7 || Prize.open || Quest.open || Picker.isOpen || Voice.open) return;
     Sfx.init();
     stopIdle();
     W7.busy = true;
@@ -3660,9 +3768,12 @@ const CONFIG = {
     if (maxed()) W7.left.innerHTML = `Em đã nhận đủ <b>${MAX_WINS}</b> phần quà rồi 🎉 Thêm nữa là anh hết lúa á 😭`;
     else if (left > 0) W7.left.innerHTML = `Em ${st.used === 0 ? 'có' : 'còn'} <b>${left}</b> lượt quay${tally}`;
     else W7.left.innerHTML = remaining ? `Hết lượt rồi! Làm nhiệm vụ để kiếm thêm lượt nha 🎯${tally}` : 'Hết lượt rồi, chụp màn hình lại để “đòi” quà anh nhé 😚';
-    W7.hub.disabled = left <= 0 || maxed() || W7.busy || W7.spinning || Prize.open || Quest.open || Picker.isOpen;
+    W7.hub.disabled = left <= 0 || maxed() || W7.busy || W7.spinning || Prize.open || Quest.open || Picker.isOpen || Voice.open;
     syncChips();
     W7.quest.hidden = !qs.length || maxed();
+    const vq = qs.find((q) => q.type === 'voice'), vb = $('#whVoice');
+    vb.hidden = !vq || Quest.status(vq) === 'claimed' || maxed();
+    if (vq) $('#whVoiceTx').textContent = Quest.status(vq) === 'done' ? `Nhận +${Quest.reward(vq)} lượt quay` : `Mở khoá +${Quest.reward(vq)} lượt quay`;
     W7.badge.textContent = claimable ? `${claimable} quà chờ nhận` : `${qs.length - remaining}/${qs.length}`;
     W7.quest.classList.toggle('glow', claimable > 0 || (left <= 0 && remaining > 0));
     if (st.used > 0) W7.next.classList.add('show');
@@ -3863,7 +3974,7 @@ const CONFIG = {
 
   // ---- nhiệm vụ kiếm thêm lượt ----
   const QDEF = (CONFIG.MISSIONS || []).filter((q) => q && q.type).map((q, i) => Object.assign({}, q, { id: 'q' + i }));
-  const QICON = { photos: '📸', video: '🎬', quiz: '💭', code: '🔐', tap: '💗', heart: '🔎' };
+  const QICON = { photos: '📸', video: '🎬', quiz: '💭', code: '🔐', tap: '💗', heart: '🔎', voice: '🎤' };
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
   let detour = false;
   const Quest = {
@@ -3875,6 +3986,7 @@ const CONFIG = {
         case 'quiz': return !!q.question && Array.isArray(q.answers) && q.answers.length > 0;
         case 'code': return !!q.code;
         case 'tap': case 'heart': return true;
+        case 'voice': return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
         default: return false;
       }
     },
@@ -3908,6 +4020,7 @@ const CONFIG = {
         case 'quiz': return `${escXml(fill(q.question))} · ${rw}`;
         case 'code': return `${escXml(fill(q.hint || 'Nhắn anh để xin mã nha'))} · ${rw}`;
         case 'tap': return `Chạm trái tim ${q.count || 30} lần trong ${q.seconds || 10} giây · ${rw}`;
+        case 'voice': return `Đã nói ${Math.min(+q.times || 10, parseInt(st.quests[q.id + ':n'], 10) || 0)}/${q.times || 10} lần, phải nói thật to · ${rw}`;
         case 'heart': return `Trái tim nhỏ xíu đang trốn đâu đó quanh vòng quay… · ${rw}`;
         default: return rw;
       }
@@ -3922,6 +4035,7 @@ const CONFIG = {
         else if (q.type === 'photos') act = `<button class="qs-act" type="button" data-act="go" data-to="6" data-id="${q.id}">Đi xem</button>`;
         else if (q.type === 'video') act = `<button class="qs-act" type="button" data-act="go" data-to="5" data-id="${q.id}">Đi xem</button>`;
         else if (q.type === 'tap') act = `<button class="qs-act" type="button" data-act="tap" data-id="${q.id}">Chơi</button>`;
+        else if (q.type === 'voice') act = `<button class="qs-act" type="button" data-act="voice" data-id="${q.id}">Thử ngay</button>`;
         else if (q.type === 'heart') act = `<button class="qs-act" type="button" data-act="seek" data-id="${q.id}">Đi tìm</button>`;
         else act = '';
         const form = s === 'todo' && (q.type === 'quiz' || q.type === 'code')
@@ -3962,6 +4076,7 @@ const CONFIG = {
     if (act === 'claim') Quest.claim(q, b);
     else if (act === 'go') { detour = true; Quest.hide(); go(+b.dataset.to); }
     else if (act === 'tap') Game.open(q);
+    else if (act === 'voice') { Quest.hide(); Voice.show(q); }
     else if (act === 'seek') { Quest.hide(); if (!REDUCED && !W7.secret.hidden) W7.secret.animate([{ scale: '1' }, { scale: '2.2' }, { scale: '1' }], { duration: 900, delay: 350 }); }
   });
   Quest.listEl.addEventListener('submit', (e) => {
@@ -4051,6 +4166,231 @@ const CONFIG = {
   Game.heart.addEventListener('pointerdown', (e) => { e.preventDefault(); Game.hit(); });
   Game.heart.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Game.hit(); } });
 
+  // ---- mở khoá lượt quay bằng giọng nói: hét thật to câu nói N lần (đo cường độ qua micro) ----
+  const Voice = {
+    el: $('#vc'), btn: $('#vcBtn'), say: $('#vcSay'), orb: $('#vcOrb'), ring: $('#vcRing'), fill: $('#vcFill'), mark: $('#vcMark'),
+    meter: $('.vc-meter'), phrase: $('#vcPhrase'), cv: $('#vcViz'),
+    q: null, open: false, state: 'idle', stream: null, src: null, an: null, raf: 0, buf: null, fbuf: null,
+    n: 0, need: 10, floor: -60, voiceTh: -48, loudTh: -24, lv: -60, seg: null, calib: [], t0: 0, last: 0, hearts: [],
+    key() { return this.q.id + ':n'; },
+    show(q) {
+      if (this.open || current !== 7) return;
+      this.q = q; this.open = true;
+      this.need = Math.max(1, parseInt(q.times, 10) || 10);
+      this.n = Math.min(this.need, parseInt(st.quests[this.key()], 10) || 0);
+      $('#vcTimes').textContent = this.need;
+      $('#vcNeed').textContent = this.need;
+      this.phrase.textContent = `“${fill(q.phrase || 'Em yêu anh nhất thế giới')}”`;
+      // 10 trái tim bay vòng quanh quả cầu (quỹ đạo 3D)
+      this.ring.innerHTML = '';
+      this.hearts = Array.from({ length: this.need }, (_, i) => {
+        const h = document.createElement('span');
+        h.className = 'vc-h' + (i < this.n ? ' on' : '');
+        h.style.animationDelay = (-(16 / this.need) * i).toFixed(2) + 's';
+        h.innerHTML = HEART;
+        this.ring.appendChild(h);
+        return h;
+      });
+      this.setCount();
+      this.setLevel(-60, false);
+      this.say.textContent = this.n ? `Em đã nói ${this.n} lần rồi, tiếp tục nha!` : 'Bấm nút rồi hét thật to vào micro nha!';
+      this.btn.textContent = '🎤 Bắt đầu';
+      this.btn.classList.remove('listening');
+      this.btn.disabled = false;
+      this.state = 'idle';
+      this.sizeViz();
+      this.el.classList.add('open');
+      W7.hub.disabled = true;
+      this.btn.focus({ preventScroll: true });
+    },
+    sizeViz() {
+      const r = this.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.cv.width = Math.round((r.width || 300) * dpr); this.cv.height = Math.round((r.height || 300) * dpr);
+      this.vctx = this.cv.getContext('2d');
+      this.vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.vs = r.width || 300;
+    },
+    setCount() { $('#vcCount').textContent = this.n; },
+    // dB (−60 … 0) → thanh đo, quả cầu phồng lên, câu nói phát sáng khi đủ to
+    setLevel(db, loud) {
+      const k = Math.max(0, Math.min(1, (db + 60) / 60));
+      this.fill.style.transform = `scaleX(${k.toFixed(3)})`;
+      this.mark.style.left = (Math.max(0, Math.min(1, (this.loudTh + 60) / 60)) * 100).toFixed(1) + '%';
+      const g = Math.max(0, Math.min(1, (db - this.voiceTh) / Math.max(6, this.loudTh - this.voiceTh + 10)));
+      this.orb.style.setProperty('--lv', (1 + g * 0.35).toFixed(3));
+      this.orb.style.setProperty('--gl', g.toFixed(3));
+      this.phrase.classList.toggle('hot', !!loud);
+      this.meter.classList.toggle('hot', !!loud);
+    },
+    async start() {
+      if (this.state !== 'idle') return;
+      Sfx.init();
+      const c = Sfx.ctx;
+      if (!c || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this.say.textContent = 'Trình duyệt này chưa hỗ trợ micro 😢 Em thử mở bằng Chrome hoặc Safari nhé.';
+        return;
+      }
+      this.btn.disabled = true;
+      this.say.textContent = 'Cho phép dùng micro nha…';
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      } catch (err) {
+        this.btn.disabled = false;
+        this.say.textContent = 'Chưa có quyền dùng micro 🥺 Em bấm “Cho phép” rồi thử lại nha.';
+        return;
+      }
+      if (!this.open) { this.stopMic(); return; }
+      this.src = c.createMediaStreamSource(this.stream);
+      this.an = c.createAnalyser();
+      this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0.55;
+      this.src.connect(this.an);
+      this.buf = new Float32Array(this.an.fftSize);
+      this.fbuf = new Uint8Array(this.an.frequencyBinCount);
+      Music.duck(); // nhạc nhỏ lại để micro không bắt nhầm tiếng nhạc
+      this.state = 'calib'; this.calib = []; this.t0 = performance.now(); this.seg = null;
+      this.btn.disabled = false;
+      this.btn.textContent = 'Đang nghe…';
+      this.btn.classList.add('listening');
+      this.say.textContent = 'Giữ yên lặng 1 giây để anh đo tiếng ồn nhé…';
+      this.last = performance.now();
+      this.raf = requestAnimationFrame((t) => this.frame(t));
+    },
+    db() {
+      this.an.getFloatTimeDomainData(this.buf);
+      let s = 0;
+      for (let i = 0; i < this.buf.length; i++) s += this.buf[i] * this.buf[i];
+      return 20 * Math.log10(Math.sqrt(s / this.buf.length) + 1e-8);
+    },
+    frame(t) {
+      if (!this.open || !this.an) return;
+      const dt = Math.min(100, t - this.last);
+      this.last = t;
+      const db = this.db();
+      this.lv += (db - this.lv) * (db > this.lv ? 0.5 : 0.15);
+      if (this.state === 'calib') {
+        this.calib.push(db);
+        if (t - this.t0 > 1000) {
+          const sorted = this.calib.slice().sort((a, b) => a - b);
+          this.floor = Math.max(-75, Math.min(-30, sorted[Math.floor(sorted.length * 0.5)] || -60));
+          this.voiceTh = Math.max(-58, this.floor + 12);
+          this.loudTh = Math.max(Number(this.q.loud) || -24, this.floor + 26);
+          this.state = 'listen';
+          this.say.textContent = `Rồi đó! Hét thật to: ${this.phrase.textContent}`;
+        }
+      } else if (this.state === 'listen') {
+        this.track(db, t, dt);
+      }
+      this.setLevel(this.lv, this.state === 'listen' && db > this.loudTh);
+      this.drawViz();
+      if (this.state === 'calib' || this.state === 'listen') this.raf = requestAnimationFrame((tt) => this.frame(tt));
+    },
+    // tách từng lần nói: có tiếng > ngưỡng → bắt đầu; im 0.45s → kết thúc rồi chấm điểm
+    track(db, t, dt) {
+      if (db > this.voiceTh) {
+        if (!this.seg) this.seg = { t0: t, last: t, loud: 0, peak: db };
+        this.seg.last = t;
+        this.seg.peak = Math.max(this.seg.peak, db);
+        if (db > this.loudTh) this.seg.loud += dt;
+      } else if (this.seg && t - this.seg.last > 450) {
+        const s = this.seg;
+        this.seg = null;
+        const dur = s.last - s.t0;
+        if (dur < 350 && s.loud < 120) return; // tiếng động nhỏ, bỏ qua
+        if (dur >= 1000 && s.loud >= 450) this.hit();
+        else if (dur >= 1000) this.nudge('To hơn nữa nào! Thì thầm hay nói nhỏ không tính đâu 😝📢');
+        else this.nudge(s.loud > 150 ? 'To rồi đó, nhưng phải nói hết cả câu nha!' : 'Nói to và rõ cả câu nhé 💗');
+      }
+    },
+    nudge(msg) {
+      this.say.textContent = msg;
+      if (!REDUCED) this.say.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 300 });
+      buzz(40);
+    },
+    hit() {
+      this.n++;
+      st.quests[this.key()] = this.n;
+      save();
+      this.setCount();
+      const h = this.hearts[this.n - 1];
+      if (h) {
+        h.classList.add('on');
+        const r = h.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, REDUCED ? 8 : 18);
+      }
+      $('#vcCount').animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      Sfx.sparkle(); buzz([20, 30, 20]);
+      const cheers = ['Giỏi quá! 💗', 'Nghe rõ lắm luôn! 🥰', 'To nữa nè! 📢', 'Anh nghe thấy rồi! 💞', 'Thêm nữa nào! ✨', 'Yêu em quá đi! 💗'];
+      if (this.n >= this.need) { this.finish(); return; }
+      this.say.textContent = `${cheers[(this.n - 1) % cheers.length]} Còn ${this.need - this.n} lần nữa.`;
+    },
+    finish() {
+      this.state = 'done';
+      this.stopMic();
+      Music.unduck();
+      Quest.complete(this.q);
+      this.setLevel(-60, false);
+      this.phrase.classList.add('hot');
+      this.say.textContent = `Anh nghe thấy hết rồi! Tặng em ${Quest.reward(this.q)} lượt quay 💗`;
+      this.btn.textContent = `🎁 Nhận ${Quest.reward(this.q)} lượt quay`;
+      this.btn.classList.remove('listening');
+      this.btn.disabled = false;
+      Sfx.win(true); buzz([40, 40, 80]);
+      const r = this.orb.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, REDUCED ? 30 : 110);
+      if (!REDUCED) this.orb.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.5)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 700, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    },
+    // vòng sóng âm quanh quả cầu
+    drawViz() {
+      const x = this.vctx, S = this.vs;
+      if (!x) return;
+      x.clearRect(0, 0, S, S);
+      if (!this.an) return;
+      this.an.getByteFrequencyData(this.fbuf);
+      const N = 56, cx = S / 2, cy = S / 2, r0 = S * 0.22;
+      x.lineCap = 'round';
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < N; i++) {
+        const v = this.fbuf[Math.floor((i / N) * this.fbuf.length * 0.6)] / 255;
+        const a = (i / N) * Math.PI * 2 - Math.PI / 2, len = S * 0.03 + v * S * 0.16;
+        x.strokeStyle = `hsla(${330 + v * 40}, 95%, ${62 + v * 18}%, ${0.35 + v * 0.6})`;
+        x.lineWidth = Math.max(2, S * 0.012);
+        x.beginPath();
+        x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        x.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len));
+        x.stroke();
+      }
+      x.globalCompositeOperation = 'source-over';
+    },
+    stopMic() {
+      cancelAnimationFrame(this.raf); this.raf = 0;
+      try { if (this.src) this.src.disconnect(); } catch (_) {}
+      if (this.stream) this.stream.getTracks().forEach((tr) => tr.stop());
+      this.stream = null; this.src = null; this.an = null;
+      if (this.vctx) this.vctx.clearRect(0, 0, this.vs, this.vs);
+    },
+    hide() {
+      if (!this.open) return;
+      const wasListening = this.state === 'calib' || this.state === 'listen';
+      this.open = false; this.state = 'idle';
+      this.stopMic();
+      if (wasListening) Music.unduck();
+      this.el.classList.remove('open');
+      updateUI();
+    },
+  };
+  Voice.btn.addEventListener('click', () => {
+    if (Voice.state === 'idle') Voice.start();
+    else if (Voice.state === 'done') { Quest.claim(Voice.q, Voice.btn); Voice.hide(); }
+  });
+  $('#vcClose').addEventListener('click', () => Voice.hide());
+  Voice.el.addEventListener('click', (e) => { if (e.target === Voice.el) Voice.hide(); });
+  $('#whVoice').addEventListener('click', () => {
+    const q = QDEF.find((x) => x.type === 'voice');
+    if (!q) return;
+    if (Quest.status(q) === 'done') Quest.claim(q, $('#whVoice'));
+    else Voice.show(q);
+  });
+
   // trái tim ẩn trên màn hình vòng quay
   function placeSecret() {
     const q = QDEF.find((x) => x.type === 'heart');
@@ -4082,6 +4422,7 @@ const CONFIG = {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (Prize.open) Prize.close();
+    else if (Voice.open) Voice.hide();
     else if (Quest.open) Quest.hide();
     else if (Picker.isOpen && !Prize.open) { Picker.hide(true); W7.busy = false; updateUI(); }
   });
@@ -4095,6 +4436,7 @@ const CONFIG = {
       Picker.hide();
       Prize.hide();
       Quest.hide();
+      Voice.hide();
       W7.spinning = false; W7.busy = false;
       screens[7].classList.remove('wh-spinning', 'wh-party');
       if (W7.hl) W7.hl.classList.remove('on');
@@ -4109,6 +4451,7 @@ const CONFIG = {
       Picker.hide();
       Prize.hide();
       Quest.hide();
+      Voice.hide();
       W7.spinning = false; W7.busy = false;
       screens[7].classList.remove('wh-spinning', 'wh-party');
     },

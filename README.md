@@ -32,7 +32,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `WHEEL_GUARANTEE` | `true` = chắc chắn trúng ít nhất 1 quà thật trong các lượt ban đầu |
 | `WHEEL_SIZE_BY_CHANCE` | `true` = ô tỉ lệ cao trông to hơn; `false` = các ô bằng nhau |
 | `WHEEL_RESULTS` | (Tuỳ chọn) định sẵn kết quả từng lượt theo số thứ tự ô, đếm từ 0. Vd `[3]` → lượt đầu chắc chắn trúng ô số 3 |
-| `MISSIONS` | Nhiệm vụ kiếm thêm lượt: `photos` (xem hết ảnh), `video` (xem hết video), `quiz` (trả lời câu hỏi), `code` (nhập mã bí mật), `tap` (chạm trái tim), `heart` (tìm trái tim ẩn). `reward` = số lượt thưởng |
+| `MISSIONS` | Nhiệm vụ kiếm thêm lượt: `voice` (hét thật to câu `phrase` đủ `times` lần vào micro, `loud` = ngưỡng âm lượng dBFS), `photos` (xem hết ảnh), `video` (xem hết video), `quiz` (trả lời câu hỏi), `code` (nhập mã bí mật), `tap` (chạm trái tim), `heart` (tìm trái tim ẩn). `reward` = số lượt thưởng |
 | `HER_NAME`, `FROM_NAME` | Tên người nhận / người gửi. Trong các đoạn chữ, `{HER}` và `{FROM}` được thay bằng hai tên này |
 
 ## Xem thử
