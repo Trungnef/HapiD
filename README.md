@@ -24,6 +24,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `LETTER_TITLE`, `LETTER`, `LETTER_SIGN` | Dòng đầu, các đoạn thư, dòng kết |
 | `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
 | `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
+| `MUSIC_SYNTH` | `true` = khi chưa có file nhạc, trang tự chơi "Happy Birthday" kiểu hộp nhạc bằng trình duyệt. Thêm `music/bgm.mp3` thì dùng file đó |
 | `FINAL_PHRASES`, `FINAL_MESSAGE`, `SIGNATURE` | Nội dung màn cuối |
 | `WHEEL_PRIZES` | Các ô của vòng quay, xếp theo chiều kim đồng hồ từ đỉnh: `{ icon, label, title, chance, vouchers }`. `label` in trên vòng (`\n` để xuống dòng), `chance` là tỉ lệ vào ô (%, tổng nên bằng 100). `vouchers` là danh sách `{ icon, name, text, chance }`: vào ô sẽ quay tiếp để chọn 1 voucher theo tỉ lệ trong ô; ô trúng được nhiều lần nhưng mỗi voucher chỉ 1 lần. `jackpot: true` = ô vàng độc đắc (1 quà, dùng `text`), `miss: true` = ô "may mắn lần sau" |
 | `WHEEL_SPINS` | Số lượt quay ban đầu (mặc định 3) |
