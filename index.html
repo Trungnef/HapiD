@@ -1238,23 +1238,17 @@ img{user-select:none;-webkit-user-drag:none}
   filter:drop-shadow(0 14px 18px rgba(50,8,26,.6)) drop-shadow(0 0 26px rgba(255,110,165,.45));
 }
 @keyframes sealFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
-.in-seal.crack .seal-body{animation:sealShake .5s linear both}
-@keyframes sealShake{
-  0%{transform:rotate(0)}15%{transform:rotate(-6deg) scale(1.04)}30%{transform:rotate(5deg) scale(1.06)}
-  45%{transform:rotate(-4deg) scale(1.07)}60%{transform:rotate(3deg) scale(1.08)}80%{transform:rotate(-1deg) scale(1.1)}100%{transform:scale(1.1)}
-}
+.in-seal.crack .seal-body{animation:none;transform:scale(var(--sk, 1));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .seal-shard{position:absolute;inset:0;will-change:transform, opacity}
 .seal-shard svg,.seal-cracks{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* vết nứt dọc: dài thêm sau mỗi lần chạm */
 .seal-cracks path{
-  fill:none;stroke:#fff6d6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 3px #ffd77a) drop-shadow(0 0 8px rgba(255,190,90,.9));
+  fill:none;stroke:#fff6d6;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .38s cubic-bezier(.3,0,.5,1);
+  filter:drop-shadow(0 0 3px #ffd77a) drop-shadow(0 0 9px rgba(255,190,90,.95));
 }
-.in-seal.crack .seal-cracks path{animation:crackDraw .42s cubic-bezier(.3,0,.6,1) forwards}
-.in-seal.crack .seal-cracks path:nth-child(2){animation-delay:.07s}
-.in-seal.crack .seal-cracks path:nth-child(3){animation-delay:.12s}
-.in-seal.crack .seal-cracks path:nth-child(4){animation-delay:.17s}
-@keyframes crackDraw{to{stroke-dashoffset:0}}
-.in-seal.break .seal-cracks{opacity:0;transition:opacity .2s ease}
+.seal-cracks .br{stroke-width:1.6}
+.in-seal.break .seal-cracks{opacity:0;transition:opacity .15s ease}
 .seal-light{
   position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;
   background:radial-gradient(circle, #fff 0%, rgba(255,235,190,.95) 25%, rgba(255,170,205,.55) 55%, transparent 72%);pointer-events:none;
@@ -4241,17 +4235,15 @@ const CONFIG = {
   // màn chào "Chạm để mở": lần chạm này mở khoá âm thanh → nhạc kêu ngay từ đầu
   const intro = $('#intro');
   let opened = false;
-  // ---- con dấu sáp: vẽ bằng SVG, cắt sẵn 4 mảnh theo đường nứt ----
+  // ---- con dấu sáp: chạm 3 lần → vết nứt dọc dài dần → tách đôi, hai nửa mở ra như cánh cửa 3D ----
   const seal = $('#introBtn');
-  const SEAL_C = [52, 48]; // tâm vết nứt (%)
-  const SEAL_P = [[34, 0], [100, 30], [70, 100], [0, 62]]; // điểm vết nứt chạm mép (%)
-  const SEAL_CORNERS = [[100, 0], [100, 100], [0, 100], [0, 0]];
-  const SEAL_FLY = [[70, -80, 28, 40], [80, 65, -24, -35], [-75, 75, 20, 38], [-80, -60, -28, -40]]; // dx, dy, xoay, lật 3D
+  const SEAL_TAPS = 3;
+  // đường nứt dọc gãy khúc (%), chia con dấu thành nửa trái / nửa phải
+  const CRACK = [[50, -2], [47, 13], [53, 27], [47.5, 41], [54, 55], [47, 69], [52.5, 83], [49, 102]];
   (() => {
-    // viền sáp gợn sóng tự nhiên
     let d = '';
     const N = 48;
-    for (let i = 0; i <= N; i++) {
+    for (let i = 0; i <= N; i++) { // viền sáp gợn sóng tự nhiên
       const a = (i / N) * Math.PI * 2;
       const r = 54 + 2.6 * Math.sin(a * 7 + 0.6) + 1.6 * Math.sin(a * 13 + 1.7) + 1.1 * Math.sin(a * 23);
       d += `${i ? 'L' : 'M'}${(60 + r * Math.cos(a)).toFixed(2)} ${(60 + r * Math.sin(a)).toFixed(2)}`;
@@ -4267,72 +4259,92 @@ const CONFIG = {
       <circle cx="60" cy="61.2" r="36.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
       <g transform="translate(37.5 38) scale(1.88)"><path d="${heart}" fill="rgba(255,255,255,.28)" transform="translate(-.5 -.6)"/><path d="${heart}" fill="#a6214d"/><path d="${heart}" fill="none" stroke="rgba(70,8,30,.35)" stroke-width=".5"/></g>
       <ellipse cx="44" cy="34" rx="14" ry="7" fill="rgba(255,255,255,.22)" transform="rotate(-30 44 34)"/></svg>`;
-    const shards = SEAL_P.map((p, i) => {
-      const q = SEAL_P[(i + 1) % 4];
-      const poly = [SEAL_C, p, SEAL_CORNERS[i], q].map(([x, y]) => `${x}% ${y}%`).join(',');
-      return `<span class="seal-shard" style="clip-path:polygon(${poly});-webkit-clip-path:polygon(${poly})">${art}</span>`;
-    }).join('');
-    // vết nứt: đường gãy khúc từ tâm ra mép
-    const cracks = SEAL_P.map(([x, y], i) => {
-      const [cx, cy] = SEAL_C.map((v) => v * 1.2);
-      const ex = x * 1.2, ey = y * 1.2;
-      const j = (k, s) => (k + s).toFixed(1);
-      const m1 = [cx + (ex - cx) * 0.35, cy + (ey - cy) * 0.35], m2 = [cx + (ex - cx) * 0.7, cy + (ey - cy) * 0.7];
-      const s = i % 2 ? 4 : -4;
-      return `<path pathLength="100" d="M${cx} ${cy}L${j(m1[0], s)} ${j(m1[1], -s)}L${j(m2[0], -s * 0.7)} ${j(m2[1], s * 0.7)}L${ex} ${ey}"/>`;
-    }).join('');
-    $('#sealBody').innerHTML = shards + `<svg class="seal-cracks" viewBox="0 0 120 120">${cracks}</svg>`;
+    const line = CRACK.map(([x, y]) => `${x}% ${y}%`).join(',');
+    const back = CRACK.slice().reverse().map(([x, y]) => `${x}% ${y}%`).join(',');
+    const left = `-10% -10%,${line},-10% 110%`;
+    const right = `110% -10%,110% 110%,${back}`;
+    const half = (poly, side) => `<span class="seal-shard ${side}" style="clip-path:polygon(${poly});-webkit-clip-path:polygon(${poly})">${art}</span>`;
+    const main = 'M' + CRACK.map(([x, y]) => `${(x * 1.2).toFixed(1)} ${(y * 1.2).toFixed(1)}`).join('L');
+    // vài vết nứt nhánh nhỏ cho chân thật
+    const branches = ['M57 33L66 29L72 31', 'M57 50L48 54L42 52', 'M63 66L71 70L75 76', 'M60 84L53 88'];
+    $('#sealBody').innerHTML = half(left, 'l') + half(right, 'r') +
+      `<svg class="seal-cracks" viewBox="0 0 120 120"><path class="mn" pathLength="100" d="${main}"/>${branches.map((b) => `<path class="br" pathLength="100" d="${b}"/>`).join('')}</svg>`;
   })();
-  // âm thanh: răng rắc khi nứt, "tách" + leng keng khi vỡ
-  const sealSound = (stage) => setTimeout(() => {
+  // âm thanh: răng rắc khi nứt (to dần), "rắc" lớn + leng keng khi tách đôi
+  const sealSound = (stage, k) => setTimeout(() => {
     if (!Sfx.ok()) return;
     const t = Sfx.ctx.currentTime;
-    if (stage === 'crack') { FW.crackle(); Sfx.tone(140, t, 0.18, 0.25, 'triangle', 60); }
-    else { Sfx.tone(90, t, 0.35, 0.3, 'sine', 40); FW.crackle(); Sfx.sparkle(); }
-  }, 60);
+    if (stage === 'crack') { FW.crackle(); Sfx.tone(160 - k * 25, t, 0.18, 0.18 + k * 0.08, 'triangle', 60); }
+    else { Sfx.tone(85, t, 0.45, 0.35, 'sine', 38); FW.crackle(); Sfx.sparkle(); }
+  }, 40);
+  const tapText = $('.in-tap');
+  let taps = 0;
+  const finishIntro = () => {
+    setTimeout(() => intro.classList.add('gone'), 1000);
+    setTimeout(() => { intro.hidden = true; }, 2300);
+    setTimeout(() => go(start, true), 1250);
+  };
   const openIntro = () => {
     if (opened) return;
-    opened = true;
-    Sfx.init();
-    Music.gestured = true;
-    if (!Music.muted) Music.play();
+    if (taps === 0) { // lần chạm đầu: mở khoá âm thanh, nhạc bắt đầu
+      Sfx.init();
+      Music.gestured = true;
+      if (!Music.muted) Music.play();
+    }
+    taps++;
     const r = seal.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (REDUCED) {
-      intro.classList.add('gone');
-      setTimeout(() => { intro.hidden = true; }, 1300);
-      setTimeout(() => go(start, true), 50);
+    if (REDUCED) { opened = true; intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 1300); setTimeout(() => go(start, true), 50); return; }
+    seal.classList.add('crack');
+    const body = $('#sealBody');
+    const k = taps / SEAL_TAPS;
+    // vết nứt dọc dài thêm, nhánh nứt hiện dần, ánh sáng lọt qua khe
+    $('.seal-cracks .mn', seal).style.strokeDashoffset = String(Math.round(100 * (1 - k)));
+    $$('.seal-cracks .br', seal).forEach((p, i) => { if (i < taps + 1) p.style.strokeDashoffset = '0'; });
+    body.style.setProperty('--sk', String(1 + k * 0.08));
+    const amp = 4 + taps * 3;
+    body.animate([
+      { rotate: '0deg', translate: '0 0' }, { rotate: `${-amp}deg`, translate: `${-amp}px 0` }, { rotate: `${amp}deg`, translate: `${amp}px 0` },
+      { rotate: `${-amp * 0.6}deg`, translate: '0 0' }, { rotate: `${amp * 0.3}deg` }, { rotate: '0deg' },
+    ], { duration: 420, easing: 'ease-out' });
+    $('.seal-light', seal).animate([
+      { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0.25 * k + 0.25 },
+      { transform: `translate(-50%,-50%) scale(${0.9 + k * 0.5})`, opacity: 0.35 * k },
+    ], { duration: 520, easing: 'ease-out' });
+    buzz(20 + taps * 15);
+    if (taps < SEAL_TAPS) {
+      sealSound('crack', taps);
+      burst(cx, cy, 10 + taps * 6);
+      tapText.textContent = taps === SEAL_TAPS - 1 ? 'Thêm 1 lần nữa thôi!' : `Chạm thêm ${SEAL_TAPS - taps} lần nữa…`;
+      tapText.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
       return;
     }
-    // 1) rung + vết nứt phát sáng lan ra
-    seal.classList.add('crack');
+    // lần cuối: tách đôi theo chiều dọc, hai nửa mở ra như hai cánh cửa xoay 3D
+    opened = true;
     intro.classList.add('opening');
-    sealSound('crack');
-    buzz([20, 40, 20]);
-    // 2) vỡ tung: 4 mảnh văng ra xoay 3D, ánh sáng loé ra từ bên trong
     setTimeout(() => {
       seal.classList.add('break');
       sealSound('break');
-      buzz(50);
-      $$('.seal-shard', seal).forEach((el, i) => {
-        const [dx, dy, rz, ry] = SEAL_FLY[i];
-        const k = r.width / 140;
+      buzz([40, 30, 80]);
+      const w = r.width;
+      [['.seal-shard.l', -1], ['.seal-shard.r', 1]].forEach(([sel, s]) => {
+        const el = $(sel, seal);
+        el.style.transformOrigin = s < 0 ? '0% 50%' : '100% 50%';
         el.animate([
-          { transform: 'perspective(600px) translate3d(0,0,0) rotateZ(0deg) rotateY(0deg)', opacity: 1 },
-          { transform: `perspective(600px) translate3d(${dx * 0.35 * k}px,${dy * 0.35 * k}px,60px) rotateZ(${rz * 0.4}deg) rotateY(${ry * 0.4}deg)`, opacity: 1, offset: 0.3 },
-          { transform: `perspective(600px) translate3d(${dx * 2.4 * k}px,${dy * 2.4 * k + 60}px,-80px) rotateZ(${rz * 2}deg) rotateY(${ry * 2}deg)`, opacity: 0 },
-        ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.35,1)', fill: 'forwards' });
+          { transform: 'perspective(700px) translate3d(0,0,0) rotateY(0deg) rotateZ(0deg)', opacity: 1 },
+          { transform: `perspective(700px) translate3d(${s * w * 0.06}px,0,30px) rotateY(${s * 18}deg) rotateZ(${s * 2}deg)`, opacity: 1, offset: 0.18 },
+          { transform: `perspective(700px) translate3d(${s * w * 0.55}px,${w * 0.05}px,60px) rotateY(${s * 105}deg) rotateZ(${s * 6}deg)`, opacity: 1, offset: 0.62 },
+          { transform: `perspective(700px) translate3d(${s * w * 0.95}px,${w * 0.5}px,-40px) rotateY(${s * 150}deg) rotateZ(${s * 18}deg)`, opacity: 0 },
+        ], { duration: 1400, easing: 'cubic-bezier(.25,.7,.35,1)', fill: 'forwards' });
       });
       $('.seal-light', seal).animate([
-        { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
-        { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 1, offset: 0.25 },
-        { transform: 'translate(-50%,-50%) scale(4.5)', opacity: 0 },
-      ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-      burst(cx, cy, 80);
-    }, 560);
-    setTimeout(() => intro.classList.add('gone'), 900);
-    setTimeout(() => { intro.hidden = true; }, 2200);
-    setTimeout(() => go(start, true), 1150);
+        { transform: 'translate(-50%,-50%) scale(.4, 1.4)', opacity: 0.9 },
+        { transform: 'translate(-50%,-50%) scale(1.6, 2.2)', opacity: 1, offset: 0.25 },
+        { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 },
+      ], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+      burst(cx, cy, 90);
+    }, 120);
+    finishIntro();
   };
   if (params.get('intro') === '0') { intro.hidden = true; requestAnimationFrame(() => requestAnimationFrame(() => go(start, true))); }
   else {
