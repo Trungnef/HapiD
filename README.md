@@ -37,12 +37,13 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 ## Xem thử
 
 - `index.html?test=1`: bỏ qua đếm ngược, vào thẳng hộp quà
+- `index.html?cd=15`: giả lập còn 15 giây để xem 10 giây đếm ngược cuối + màn pháo hoa
 - `index.html?screen=7`: mở thẳng màn số 7 (1–8)
 - `index.html?screen=7&reset=1`: xoá lượt quay, quà đã trúng và nhiệm vụ đã lưu trên máy (để thử lại từ đầu)
 
 Lượt quay và quà đã trúng được lưu trên trình duyệt của người xem, tải lại trang vẫn giữ nguyên.
 
-Nếu đã qua ngày `TARGET_DATE`, trang tự bắt đầu từ hộp quà.
+Nếu đã qua ngày `TARGET_DATE`, trang bắn pháo hoa chúc mừng rồi tự mở hộp quà.
 
 ## Đăng lên GitHub Pages
 
