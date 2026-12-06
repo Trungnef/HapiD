@@ -1,8 +1,10 @@
 # HapiD 💗
 
-Website chúc mừng sinh nhật: một file `index.html` duy nhất (HTML + CSS + JS thuần), có 8 màn hình:
+Website chúc mừng sinh nhật: một file `index.html` duy nhất (HTML + CSS + JS thuần), có 9 màn hình:
 
-1. Đếm ngược → 2. Hộp quà → 3. Mở đầu → 4. Bức thư → 5. Video → 6. Bộ sưu tập ảnh → 7. Vòng quay quà → 8. Lời kết
+1. Đếm ngược → 2. Hộp quà → 3. Mở đầu → 4. Bức thư → 5. Video → 6. Bộ sưu tập ảnh → 7. Vòng quay quà → 9. Photobooth → 8. Lời kết
+
+(Màn Photobooth mang số 9 để không phải đánh số lại các màn cũ, nhưng nằm giữa vòng quay và lời kết.)
 
 ## Cấu trúc
 
@@ -33,6 +35,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `WHEEL_SIZE_BY_CHANCE` | `true` = ô tỉ lệ cao trông to hơn; `false` = các ô bằng nhau |
 | `WHEEL_RESULTS` | (Tuỳ chọn) định sẵn kết quả từng lượt theo số thứ tự ô, đếm từ 0. Vd `[3]` → lượt đầu chắc chắn trúng ô số 3 |
 | `MISSIONS` | Nhiệm vụ kiếm thêm lượt: `voice` (hét thật to câu `phrase` đủ `times` lần vào micro, `loud` = ngưỡng âm lượng dBFS), `photos` (xem hết ảnh), `video` (xem hết video), `quiz` (trả lời câu hỏi), `code` (nhập mã bí mật), `tap` (chạm trái tim), `heart` (tìm trái tim ẩn). `reward` = số lượt thưởng |
+| `PHOTOBOOTH` | Màn chụp ảnh: chụp 4 kiểu bằng camera trước (hoặc chọn 4 ảnh có sẵn), in ra 1 tờ gồm 2 dải ảnh giống nhau, mỗi dải 4 ảnh. `CAPTION` / `SUBCAPTION` = chữ dưới dải ảnh, `DATE_STAMP` = in ngày màu cam ở góc ảnh, `COUNTDOWN` = số giây đếm trước mỗi kiểu, `POSES` = gợi ý tạo dáng cho từng kiểu, `FILTER` (`warm`, `cool`, `rose`, `pola`, `cine`, `retro`, `bw`) và `TEMPLATE` (`film`, `cream`, `pink`) là lựa chọn mặc định |
 | `HER_NAME`, `FROM_NAME` | Tên người nhận / người gửi. Trong các đoạn chữ, `{HER}` và `{FROM}` được thay bằng hai tên này |
 
 ## Xem thử
@@ -41,6 +44,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 - `index.html?cd=15`: giả lập còn 15 giây để xem 10 giây đếm ngược cuối + màn pháo hoa
 - `index.html?intro=0`: bỏ qua màn chào "Chạm để mở" (lưu ý: khi đó nhạc chỉ bật sau lần chạm đầu tiên)
 - `index.html?screen=7`: mở thẳng màn số 7 (1–8)
+- `index.html?screen=9`: mở thẳng Photobooth (camera chỉ chạy khi mở bằng link `https` hoặc `localhost`, không chạy khi mở file trực tiếp)
 - `index.html?screen=7&reset=1`: xoá lượt quay, quà đã trúng và nhiệm vụ đã lưu trên máy (để thử lại từ đầu)
 
 Lượt quay và quà đã trúng được lưu trên trình duyệt của người xem, tải lại trang vẫn giữ nguyên.
