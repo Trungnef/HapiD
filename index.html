@@ -1844,7 +1844,7 @@ const CONFIG = {
   //   code: nhập mã bí mật anh gửi · tap: chạm trái tim đủ số lần trong thời gian · heart: tìm trái tim ẩn
   MISSIONS: [
     // voice: hét thật to câu nói (phrase) đủ số lần (times) vào micro. loud = ngưỡng âm lượng (dBFS, càng gần 0 càng phải to)
-    { type: "voice", title: "Nói thật to “Em yêu anh Trung nhất thế giới” 10 lần", phrase: "Em yêu anh Trung nhất thế giới", times: 10, loud: -24, reward: 10 },
+    { type: "voice", title: "Nói thật to “Em yêu anh Trung nhất thế giới” 10 lần", phrase: "Em yêu anh Trung nhất thế giới", times: 10, loud: -38, reward: 10 },
     { type: "photos", title: "Mở xem hết tất cả ảnh kỷ niệm", reward: 1 },
     { type: "video", title: "Xem hết video anh làm tặng em", reward: 1 },
     { type: "quiz", title: "Trả lời câu hỏi của anh", question: "Người anh yêu nhất trên đời là ai?", answers: ["em", "{HER}", "vợ", "vợ anh", "người yêu anh"], reward: 1 },
@@ -4248,18 +4248,21 @@ const CONFIG = {
         return;
       }
       if (!this.open) { this.stopMic(); return; }
+      try { await c.resume(); } catch (_) {}
       this.src = c.createMediaStreamSource(this.stream);
       this.an = c.createAnalyser();
       this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0.55;
       this.src.connect(this.an);
       this.buf = new Float32Array(this.an.fftSize);
       this.fbuf = new Uint8Array(this.an.frequencyBinCount);
-      Music.duck(); // nhạc nhỏ lại để micro không bắt nhầm tiếng nhạc
+      Music.duck(); // tắt nhạc khi đang nghe để micro không bắt nhầm tiếng nhạc
+      if (Music.synth) Synth.fade(0, 300); else if (Music.canVol && !Music.a.paused) Music.fade(0, 300);
       this.state = 'calib'; this.calib = []; this.t0 = performance.now(); this.seg = null;
       this.btn.disabled = false;
       this.btn.textContent = 'Đang nghe…';
       this.btn.classList.add('listening');
       this.say.textContent = 'Giữ yên lặng 1 giây để anh đo tiếng ồn nhé…';
+      this.cool = 0;
       this.last = performance.now();
       this.raf = requestAnimationFrame((t) => this.frame(t));
     },
@@ -4279,9 +4282,12 @@ const CONFIG = {
         this.calib.push(db);
         if (t - this.t0 > 1000) {
           const sorted = this.calib.slice().sort((a, b) => a - b);
-          this.floor = Math.max(-75, Math.min(-30, sorted[Math.floor(sorted.length * 0.5)] || -60));
-          this.voiceTh = Math.max(-58, this.floor + 12);
-          this.loudTh = Math.max(Number(this.q.loud) || -24, this.floor + 26);
+          // lấy mức yên lặng thấp (lỡ em nói trong lúc đo cũng không sao)
+          this.floor = Math.max(-80, Math.min(-42, sorted[Math.floor(sorted.length * 0.2)] || -60));
+          this.voiceTh = Math.max(-60, this.floor + 10);
+          // "to" = cao hơn tiếng ồn phòng ~24 dB, nhưng luôn nằm trong khoảng [loud … -18] dBFS
+          const minLoud = Number(this.q.loud) || -38;
+          this.loudTh = Math.min(-18, Math.max(minLoud, this.floor + 24));
           this.state = 'listen';
           this.say.textContent = `Rồi đó! Hét thật to: ${this.phrase.textContent}`;
         }
@@ -4294,18 +4300,26 @@ const CONFIG = {
     },
     // tách từng lần nói: có tiếng > ngưỡng → bắt đầu; im 0.45s → kết thúc rồi chấm điểm
     track(db, t, dt) {
-      if (db > this.voiceTh) {
-        if (!this.seg) this.seg = { t0: t, last: t, loud: 0, peak: db };
+      if (t < this.cool) { this.seg = null; return; } // vừa tính xong 1 lần: bỏ qua phần đuôi của câu
+      const lvl = this.lv; // mức đã làm mượt (tiếng nói lên xuống theo từng chữ)
+      if (db > this.voiceTh || lvl > this.voiceTh) {
+        if (!this.seg) { this.seg = { t0: t, last: t, loud: 0, peak: db }; this.say.textContent = 'Đang nghe giọng em… 🎙️'; }
         this.seg.last = t;
         this.seg.peak = Math.max(this.seg.peak, db);
-        if (db > this.loudTh) this.seg.loud += dt;
-      } else if (this.seg && t - this.seg.last > 450) {
+        if (lvl > this.loudTh || db > this.loudTh + 3) this.seg.loud += dt;
+        const dur = t - this.seg.t0;
+        if (dur >= 900 && this.seg.loud >= 320) { this.seg = null; this.cool = t + 1300; this.hit(); return; }
+        if (dur > 4500) { // nói liền mạch quá lâu (hoặc tiếng ồn nền) → chấm luôn rồi bắt đầu lại
+          this.seg = null;
+          this.nudge('To hơn nữa nào! Thì thầm hay nói nhỏ không tính đâu 😝📢');
+        }
+      } else if (this.seg && t - this.seg.last > 380) {
         const s = this.seg;
         this.seg = null;
         const dur = s.last - s.t0;
         if (dur < 350 && s.loud < 120) return; // tiếng động nhỏ, bỏ qua
-        if (dur >= 1000 && s.loud >= 450) this.hit();
-        else if (dur >= 1000) this.nudge('To hơn nữa nào! Thì thầm hay nói nhỏ không tính đâu 😝📢');
+        if (dur >= 900 && s.loud >= 320) { this.cool = t + 600; this.hit(); }
+        else if (dur >= 900) this.nudge('To hơn nữa nào! Thì thầm hay nói nhỏ không tính đâu 😝📢');
         else this.nudge(s.loud > 150 ? 'To rồi đó, nhưng phải nói hết cả câu nha!' : 'Nói to và rõ cả câu nhé 💗');
       }
     },
