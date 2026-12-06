@@ -39,6 +39,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 
 - `index.html?test=1`: bỏ qua đếm ngược, vào thẳng hộp quà
 - `index.html?cd=15`: giả lập còn 15 giây để xem 10 giây đếm ngược cuối + màn pháo hoa
+- `index.html?intro=0`: bỏ qua màn chào "Chạm để mở" (lưu ý: khi đó nhạc chỉ bật sau lần chạm đầu tiên)
 - `index.html?screen=7`: mở thẳng màn số 7 (1–8)
 - `index.html?screen=7&reset=1`: xoá lượt quay, quà đã trúng và nhiệm vụ đã lưu trên máy (để thử lại từ đầu)
 
