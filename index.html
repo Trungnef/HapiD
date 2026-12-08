@@ -738,6 +738,15 @@ img{user-select:none;-webkit-user-drag:none}
    5. VIDEO
    ========================================================= */
 .v-title{font-size:clamp(46px, 7vw, 88px);line-height:1}
+.v-credit{
+  display:flex;align-items:center;justify-content:center;gap:.8em;margin:clamp(6px, 1.2vh, 12px) 0 clamp(4px, 1vh, 10px);
+  font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(17px, 2.3vw, 26px);letter-spacing:.03em;
+  color:#ffe3ec;text-shadow:0 0 14px rgba(255,150,190,.55), 0 2px 3px rgba(0,0,0,.25);
+}
+.v-credit:empty{display:none}
+.v-credit::before,.v-credit::after{content:"";width:clamp(22px, 5vw, 60px);height:1px;background:linear-gradient(90deg, transparent, var(--pink))}
+.v-credit::after{transform:scaleX(-1)}
+.v-credit .amp{font-family:var(--script);font-style:normal;font-weight:400;font-size:1.35em;color:var(--pink);margin:0 .12em;line-height:.8}
 .v-tilt{width:100%;display:flex;justify-content:center}
 .v-frame::after{ /* ánh phản chiếu chạy theo góc nghiêng */
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
@@ -1824,6 +1833,7 @@ img{user-select:none;-webkit-user-drag:none}
     <div class="inner">
       <p class="eyebrow rv" style="--rv:0" data-depth="5">✦ Một khoảnh khắc cho em ✦</p>
       <h2 class="title v-title rv rv-write" style="--rv:1" data-depth="11"><span class="ink">A Moment For You</span></h2>
+      <p class="v-credit rv" style="--rv:2" data-depth="7" id="vCredit"></p>
       <div class="v-tilt rv" style="--rv:2">
       <div class="v-frame" id="vFrame">
         <video id="vid" playsinline webkit-playsinline preload="metadata"></video>
@@ -2162,12 +2172,14 @@ const CONFIG = {
   // Nhạc nền (mp3). Tự phát sau lần chạm/click đầu tiên.
   MUSIC_SRC: "music/bgm.mp3",
   MUSIC_VOLUME: 0.95,       // âm lượng bình thường (0 → 1)
-  MUSIC_DUCK_VOLUME: 0.08,  // âm lượng khi đang xem video
+  MUSIC_DUCK_VOLUME: 0,     // nhạc nền khi đang xem video: 0 = tắt hẳn để nghe tiếng video (bật lại khi rời màn video)
   MUSIC_SYNTH: true,        // chưa có file nhạc → tự chơi "Happy Birthday" kiểu hộp nhạc bằng trình duyệt
 
   // Video ở màn 5. VIDEO_POSTER là ảnh bìa (không bắt buộc).
   VIDEO_SRC: "video/memory.mp4",
   VIDEO_POSTER: "",
+  VIDEO_CREDIT: "Sata Trune & Lee Ga-Daniu", // dòng tên hiện dưới tiêu đề màn video ("" để ẩn)
+  VIDEO_AUTONEXT: true,                      // xem hết video thì tự sang màn kỷ niệm
 
   // Ảnh: 6 ảnh đầu dùng cho polaroid ở màn 3, tất cả dùng cho bộ sưu tập ở màn 6.
   // "note" là lời nhắn hiện ra khi mở ảnh (để "" nếu không muốn). {HER}/{FROM} được thay bằng tên.
@@ -2787,9 +2799,16 @@ const CONFIG = {
     },
     duck() {
       this.ducked = true;
-      if (!this.isOn()) return;
-      if (this.canVol) this.fade(CONFIG.MUSIC_DUCK_VOLUME, 700);
-      else { this.pausedForVideo = true; this.a.pause(); } // iOS không cho chỉnh volume → tạm dừng
+      if (!this.isOn() || this.pausedForVideo) return;
+      const v = CONFIG.MUSIC_DUCK_VOLUME || 0;
+      if (v > 0 && this.canVol) { this.fade(v, 700); return; }
+      // tắt hẳn: nhạc nhỏ dần rồi dừng, để nghe rõ tiếng video (iOS không chỉnh được âm lượng → dừng luôn)
+      this.pausedForVideo = true;
+      this.fade(0, 600, () => {
+        if (!this.ducked) return;
+        if (this.synth) Synth.stop(); else this.a.pause();
+        this.ui();
+      });
     },
     unduck() {
       this.ducked = false;
@@ -2812,7 +2831,9 @@ const CONFIG = {
   /* ---------------- 1. countdown ---------------- */
   // ?cd=15 → giả lập còn 15 giây (để xem thử màn đếm ngược + pháo hoa)
   const cdTest = parseFloat(params.get('cd'));
-  const target = cdTest > 0 ? Date.now() + cdTest * 1000 : new Date(CONFIG.TARGET_DATE).getTime();
+  const target = !isNaN(cdTest) ? Date.now() + cdTest * 1000 : new Date(CONFIG.TARGET_DATE).getTime(); // ?cd=-1 → giả lập đã qua giờ
+  const CELEB_KEY = 'hapid-celebrated';
+  const celebrated = () => { try { return !isNaN(cdTest) ? params.get('seen') === '1' : localStorage.getItem(CELEB_KEY) === '1'; } catch (_) { return false; } };
   const remaining = () => (isNaN(target) ? 0 : target - Date.now());
   const cdEls = { d: $('#cdD'), h: $('#cdH'), m: $('#cdM'), s: $('#cdS') };
   const half = (cls, t) => {
@@ -3066,6 +3087,7 @@ const CONFIG = {
     s.classList.remove('final', 'hot');
     s.classList.add('boom');
     document.body.classList.add('fw-on');
+    try { if (isNaN(cdTest)) localStorage.setItem(CELEB_KEY, '1'); } catch (_) {}
     const msg = $('#fwMsg');
     const later = (fn, ms) => setTimeout(() => { if (alive(g)) fn(); }, ms);
     if (REDUCED) {
@@ -3761,7 +3783,6 @@ const CONFIG = {
       Tilt.start();
       clearTimeout(V.idleT);
       vUpdate();
-      if (!V.seeking) Music.unduck();
     });
     v.addEventListener('seeked', vUpdate);
     // nhiệm vụ "xem hết video": chỉ tính phần đã thật sự phát (tua đến cuối không được tính)
@@ -3774,7 +3795,15 @@ const CONFIG = {
       Track.video(Math.min(1, watched / d));
     });
     v.addEventListener('seeking', () => { lastT = v.currentTime; });
-    v.addEventListener('ended', () => { if (watched / (v.duration || 1) > 0.8) Track.video(1); });
+    v.addEventListener('ended', () => {
+      if (watched / (v.duration || 1) > 0.8) Track.video(1);
+      if (!CONFIG.VIDEO_AUTONEXT || current !== 5) return;
+      // xem xong: thoát toàn màn hình rồi sang màn kế tiếp (nhạc nền bật lại khi rời màn video)
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      try { if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
+      try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch (_) {}
+      setTimeout(() => { if (current === 5 && v.ended) go(detour ? 7 : 6); }, fs ? 1600 : 1300);
+    });
     const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
     $('#vBig').addEventListener('click', () => v.play().catch(() => {}));
     $('#vToggle').addEventListener('click', toggle);
@@ -3823,8 +3852,13 @@ const CONFIG = {
     });
   }
   hooks[5] = {
-    leave() { if (!V.v.paused) V.v.pause(); },
+    leave() { if (!V.v.paused) V.v.pause(); Music.unduck(); },
   };
+  (() => { // dòng tên dưới tiêu đề màn video, dấu & viết tay cho mềm
+    const t = fill(CONFIG.VIDEO_CREDIT || '');
+    const esc = (p) => p.trim().replace(/[<>"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    $('#vCredit').innerHTML = t.split('&').map(esc).join(' <span class="amp">&amp;</span> ');
+  })();
 
   /* ---------------- 7. vòng quay quà + nhiệm vụ ---------------- */
   // âm thanh nhỏ tạo bằng Web Audio (không cần file)
@@ -6643,7 +6677,8 @@ const CONFIG = {
   const forced = parseInt(params.get('screen'), 10);
   if (screens[forced]) start = forced;                     // ?screen=N để xem nhanh 1 màn (1–8)
   else if (params.get('test') === '1') start = 2;
-  // đã qua giờ sinh nhật → vẫn vào màn 1: pháo hoa nổ rồi tự mở hộp quà
+  // đã qua giờ sinh nhật: lần đầu vào màn 1 (pháo hoa rồi tự mở hộp quà), những lần mở sau vào thẳng hộp quà
+  else if (remaining() <= 0 && celebrated()) start = 2;
   if (isNaN(target)) console.warn('CONFIG.TARGET_DATE không hợp lệ:', CONFIG.TARGET_DATE);
   // màn chào "Chạm để mở": lần chạm này mở khoá âm thanh → nhạc kêu ngay từ đầu
   const intro = $('#intro');

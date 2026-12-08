@@ -24,8 +24,9 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 | `TARGET_DATE` | Ngày giờ sinh nhật, dạng `"2026-12-09T00:00:00"` (giờ máy người xem) |
 | `PHOTOS` | Danh sách ảnh, mỗi ảnh dạng `{ src: "imgs/1.jpg", note: "lời nhắn" }`. `note` hiện ra khi mở ảnh ở màn 6 (để `""` nếu không cần). 6 ảnh đầu cũng dùng cho màn 3. Bộ sưu tập hiện đúng số ảnh trong danh sách, mỗi ảnh một lần |
 | `LETTER_TITLE`, `LETTER`, `LETTER_SIGN` | Dòng đầu, các đoạn thư, dòng kết |
-| `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 6 và ảnh bìa (không bắt buộc) |
-| `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video |
+| `VIDEO_SRC`, `VIDEO_POSTER` | Video màn 5 và ảnh bìa (không bắt buộc). Khi video phát, nhạc nền tắt hẳn để nghe tiếng video; rời màn video thì nhạc bật lại |
+| `VIDEO_CREDIT`, `VIDEO_AUTONEXT` | Dòng tên dưới tiêu đề màn video; `true` = xem hết video thì tự sang màn kỷ niệm |
+| `MUSIC_SRC`, `MUSIC_VOLUME`, `MUSIC_DUCK_VOLUME` | Nhạc nền, âm lượng thường và khi xem video (`0` = tắt hẳn) |
 | `MUSIC_SYNTH` | `true` = khi chưa có file nhạc, trang tự chơi "Happy Birthday" kiểu hộp nhạc bằng trình duyệt. Thêm `music/bgm.mp3` thì dùng file đó |
 | `FINAL_PHRASES`, `FINAL_MESSAGE`, `SIGNATURE` | Nội dung màn cuối |
 | `WHEEL_PRIZES` | Các ô của vòng quay, xếp theo chiều kim đồng hồ từ đỉnh: `{ icon, label, title, chance, vouchers }`. `label` in trên vòng (`\n` để xuống dòng), `chance` là tỉ lệ vào ô (%, tổng nên bằng 100). `vouchers` là danh sách `{ icon, name, text, chance }`: vào ô sẽ quay tiếp để chọn 1 voucher theo tỉ lệ trong ô; ô trúng được nhiều lần nhưng mỗi voucher chỉ 1 lần. `jackpot: true` = ô vàng độc đắc (1 quà, dùng `text`), `miss: true` = ô "may mắn lần sau" |
@@ -49,7 +50,7 @@ Mọi nội dung nằm trong object `CONFIG` ở đầu thẻ `<script>` trong `
 
 Lượt quay và quà đã trúng được lưu trên trình duyệt của người xem, tải lại trang vẫn giữ nguyên.
 
-Nếu đã qua ngày `TARGET_DATE`, trang bắn pháo hoa chúc mừng rồi tự mở hộp quà.
+Nếu đã qua ngày `TARGET_DATE`: lần mở đầu tiên trang bắn pháo hoa chúc mừng rồi tự mở hộp quà; những lần mở sau vào thẳng hộp quà (thử bằng `?cd=-5` và `?cd=-5&seen=1`).
 
 ## Đăng lên GitHub Pages
 
